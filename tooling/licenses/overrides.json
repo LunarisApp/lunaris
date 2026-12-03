@@ -29,6 +29,12 @@
       "https://raw.githubusercontent.com/extend-hq/react-docx/05aabd4028fb73888e5e4289d4e1ead6507b9bb5/LICENSE"
     ]
   },
+  "@extend-ai/react-docx@0.15.4": {
+    "file": "upstream/extend-hq-react-docx-LICENSE.txt",
+    "sources": [
+      "https://raw.githubusercontent.com/extend-hq/react-docx/846eb581da7ba2469c6de2b3fb072a8672fc7b36/LICENSE"
+    ]
+  },
   "@headless-tree/core@1.7.0": {
     "file": "upstream/lukasbach-headless-tree-LICENSE.txt",
     "sources": [
@@ -41,6 +47,12 @@
       "https://raw.githubusercontent.com/lukasbach/headless-tree/8a96358a139c4793f8e572201fd714d1a2d26e83/LICENSE"
     ]
   },
+  "@headless-tree/core@1.8.1": {
+    "file": "upstream/lukasbach-headless-tree-LICENSE.txt",
+    "sources": [
+      "https://raw.githubusercontent.com/lukasbach/headless-tree/800f3a95b816af41dfa906d06e40e477da8e0345/LICENSE"
+    ]
+  },
   "@headless-tree/react@1.7.0": {
     "file": "upstream/lukasbach-headless-tree-LICENSE.txt",
     "sources": [
@@ -51,6 +63,12 @@
     "file": "upstream/lukasbach-headless-tree-LICENSE.txt",
     "sources": [
       "https://raw.githubusercontent.com/lukasbach/headless-tree/8a96358a139c4793f8e572201fd714d1a2d26e83/LICENSE"
+    ]
+  },
+  "@headless-tree/react@1.8.1": {
+    "file": "upstream/lukasbach-headless-tree-LICENSE.txt",
+    "sources": [
+      "https://raw.githubusercontent.com/lukasbach/headless-tree/800f3a95b816af41dfa906d06e40e477da8e0345/LICENSE"
     ]
   },
   "@hugeicons/core-free-icons@4.3.0": {
@@ -251,10 +269,22 @@
       "https://raw.githubusercontent.com/glincker/thesvg/acfad374a407141c6917a03ba68132ae62aa0ebc/LICENSE"
     ]
   },
+  "@thesvg/react@4.1.0": {
+    "file": "upstream/glincker-thesvg-LICENSE.txt",
+    "sources": [
+      "https://raw.githubusercontent.com/glincker/thesvg/3a58549b1ff0623486eccdc50c79260350d79998/LICENSE"
+    ]
+  },
   "@uiw/react-json-view@2.0.0-alpha.43": {
     "file": "upstream/uiwjs-react-json-view-LICENSE.txt",
     "sources": [
       "https://raw.githubusercontent.com/uiwjs/react-json-view/c2586f405d2a511672a3e0c5e026878a0b40782a/LICENSE"
+    ]
+  },
+  "@uiw/react-json-view@2.0.0-alpha.46": {
+    "file": "upstream/uiwjs-react-json-view-LICENSE.txt",
+    "sources": [
+      "https://raw.githubusercontent.com/uiwjs/react-json-view/ad22eca6616d24905d74737e3f3df1d9d38244d5/LICENSE"
     ]
   },
   "abs-svg-path@0.1.1": {
