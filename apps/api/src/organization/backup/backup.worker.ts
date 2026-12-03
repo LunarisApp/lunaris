@@ -263,14 +263,13 @@ export class BackupWorker {
         },
       });
       if (error instanceof Error) {
-        this.posthog?.captureException(
-          error,
-          backup.requestedByUserId ?? backup.organizationId,
-          {
+        this.posthog?.captureException(error, {
+          distinctId: backup.requestedByUserId ?? backup.organizationId,
+          properties: {
             failure_code: failureCode,
             $process_person_profile: Boolean(backup.requestedByUserId),
-          }
-        );
+          },
+        });
       }
     } finally {
       clearInterval(heartbeat);
