@@ -29,12 +29,6 @@
       "https://raw.githubusercontent.com/extend-hq/react-docx/05aabd4028fb73888e5e4289d4e1ead6507b9bb5/LICENSE"
     ]
   },
-  "@extend-ai/react-docx@0.15.4": {
-    "file": "upstream/extend-hq-react-docx-LICENSE.txt",
-    "sources": [
-      "https://raw.githubusercontent.com/extend-hq/react-docx/846eb581da7ba2469c6de2b3fb072a8672fc7b36/LICENSE"
-    ]
-  },
   "@headless-tree/core@1.7.0": {
     "file": "upstream/lukasbach-headless-tree-LICENSE.txt",
     "sources": [

@@ -358,9 +358,9 @@
         "@embedpdf/plugin-tiling": "^2.15.1",
         "@embedpdf/plugin-viewport": "^2.15.1",
         "@embedpdf/plugin-zoom": "^2.15.1",
-        "@extend-ai/react-docx": "^0.15.4",
-        "@extend-ai/react-pptx": "0.6.2",
-        "@extend-ai/react-xlsx": "0.24.4",
+        "@extend-ai/react-docx": "^0.12.2",
+        "@extend-ai/react-pptx": "0.6.0",
+        "@extend-ai/react-xlsx": "0.20.9",
         "@glideapps/glide-data-grid": "6.0.4-alpha24",
         "@hugeicons/core-free-icons": "^4.4.0",
         "@hugeicons/react": "^1.1.10",
@@ -1254,7 +1254,7 @@
 
     "@changesets/write": ["@changesets/write@1.1.0", "", { "dependencies": { "@changesets/format": "^0.1.3", "@changesets/types": "^7.1.0", "human-id": "^4.2.2", "yaml": "^2.9.0" } }, "sha512-kB0RCF6bybhXpkCi9Gc9gGksYRN/txIrTt6zJwMxhlcr1lCdZvhJz7QaMVLDaLPHBn+Jnr0CPivPPHfez5kLDA=="],
 
-    "@chenglou/pretext": ["@chenglou/pretext@1.0.0", "", {}, "sha512-BxKiDMxWJhyzL8asvcgg3T9YnUU7OUFsKO8oRaR2SYAPX4Sh2wM9gqTBjrBaZ4fnl84cEQ8czC0Q1M83z3chsA=="],
+    "@chenglou/pretext": ["@chenglou/pretext@0.0.8", "", {}, "sha512-yqm2GMxnPI7VHcHwe84P8ZF0JK/2d2DMKPqMN+s95jQhwDMYYXKVFVJUMEaVWckQStdsjdLav/0Vu+d9YbtGxA=="],
 
     "@clack/core": ["@clack/core@1.5.1", "", { "dependencies": { "fast-wrap-ansi": "^0.2.0", "sisteransi": "^1.0.5" } }, "sha512-iHTrHA8MtVuLl2TfZySmcKv1qO2PoyC9Z7pfSDozEuV5vtY3/wcOPKJXlqJ5Oq2Cx5DDGQGAMVx6HZfRRoVEbQ=="],
 
@@ -1293,6 +1293,8 @@
     "@dreamshive/better-auth-tauri": ["@dreamshive/better-auth-tauri@0.1.5", "", { "dependencies": { "zod": "^3.24.0 || ^4.0.0" }, "peerDependencies": { "@tauri-apps/plugin-deep-link": "^2.0.0", "@tauri-apps/plugin-shell": "^2.0.0", "better-auth": "^1.7.16" }, "optionalPeers": ["@tauri-apps/plugin-deep-link", "@tauri-apps/plugin-shell"] }, "sha512-gVWMHcd2RVadgowNPTmXdg/jd1sT89HyRPV+irHt5PXv0DYjVYKfR8N8IyfUQC0TdgqrbQ7s0WmkU1sj1+V3xQ=="],
 
     "@drizzle-team/brocli": ["@drizzle-team/brocli@0.10.2", "", {}, "sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w=="],
+
+    "@dukelib/sheets-wasm": ["@dukelib/sheets-wasm@0.1.24", "", {}, "sha512-nqAJwmMXCZahWrO5/7SVPSazhhXaPk3F6HyzAoQRKFGpl0ySiHft5Lx2Xq0xVPWlIE4p3HBSQHovBiSoCEeb2Q=="],
 
     "@embedpdf/core": ["@embedpdf/core@2.15.1", "", { "dependencies": { "@embedpdf/engines": "2.15.1", "@embedpdf/models": "2.15.1" }, "peerDependencies": { "preact": "^10.26.4", "react": ">=16.8.0", "react-dom": ">=16.8.0", "svelte": ">=5 <6", "vue": ">=3.2.0" } }, "sha512-jP+fqsCM+RVQ3sMe6bq0+iamA+YdHcFrXxOICLe8c+xAA+e4//U0A5ys/B/3gJIe4Z+hwcKpVhZRvZrbnH7Qcg=="],
 
@@ -1404,11 +1406,11 @@
 
     "@exodus/bytes": ["@exodus/bytes@1.16.0", "", { "peerDependencies": { "@noble/hashes": "^1.8.0 || ^2.0.0" }, "optionalPeers": ["@noble/hashes"] }, "sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA=="],
 
-    "@extend-ai/react-docx": ["@extend-ai/react-docx@0.15.4", "", { "dependencies": { "@chenglou/pretext": "1.0.0", "csstype": "^3.1.0", "fast-png": "^8.0.0", "utif": "^3.1.0" }, "peerDependencies": { "react": ">=18", "react-dom": ">=18" }, "optionalPeers": ["react", "react-dom"] }, "sha512-MaGUyuOQ6O7CGwVmsVdBNOX1xryY04d+kH1897uALY+5Y7HqswIHAz8SowsErngW7kf2qwx6UI0v8WCWELfHZA=="],
+    "@extend-ai/react-docx": ["@extend-ai/react-docx@0.12.2", "", { "dependencies": { "@chenglou/pretext": "^0.0.8", "csstype": "^3.1.0", "fast-png": "^8.0.0", "utif": "^3.1.0" }, "peerDependencies": { "react": ">=18", "react-dom": ">=18" }, "optionalPeers": ["react", "react-dom"] }, "sha512-yUFTjfDsvIbcOgJceG91VZTwEGlPAQZO8a9tfU+RtJzInuzc6uWBL0srCeBzxosxjhQvs1jml2Dkp2eYTMJfRg=="],
 
-    "@extend-ai/react-pptx": ["@extend-ai/react-pptx@0.6.2", "", { "peerDependencies": { "react": ">=18.2 <20", "react-dom": ">=18.2 <20" } }, "sha512-7cgQn2qyrVjhd5hEHXhZTNZHr9IyVFIfqrM2UISXsJ0Fw75VX7DTTGdCuFL6n5uLewjJsl+2jh+oGn2Z79iIPQ=="],
+    "@extend-ai/react-pptx": ["@extend-ai/react-pptx@0.6.0", "", { "peerDependencies": { "react": ">=18.2 <20", "react-dom": ">=18.2 <20" } }, "sha512-KZJNPRPq0WMf2gDR0gcthLwNFQOsGZ5s8plkCLARSDZ30blvlcy+YhjWOpoLsULuA8OcVnWUscY9a55ZlMd6Vw=="],
 
-    "@extend-ai/react-xlsx": ["@extend-ai/react-xlsx@0.24.4", "", { "dependencies": { "csstype": "^3.1.0", "fflate": "^0.8.3" }, "peerDependencies": { "react": ">=18", "react-dom": ">=18" }, "optionalPeers": ["react", "react-dom"] }, "sha512-KgKt+nbLVMFh2ba8W4PUhnAQ4EpgN59/+SHVgzd2kAWyF6TFDB+o9wliQjF+a6vJrZHaYsYmp8e4pL9oXNsC1A=="],
+    "@extend-ai/react-xlsx": ["@extend-ai/react-xlsx@0.20.9", "", { "dependencies": { "@dukelib/sheets-wasm": "0.1.24", "csstype": "^3.1.0", "fflate": "^0.8.3" }, "peerDependencies": { "react": ">=18", "react-dom": ">=18" }, "optionalPeers": ["react", "react-dom"] }, "sha512-3lW+Gi2ZjSeWfaicLdS6wt2ZcLxLJT0SJstlHK/E0uE1dqXZI+9Hud7apWkF5PLV5nSqjgZcWDXnzoJBOOQ29w=="],
 
     "@extension/file": ["@extension/file@workspace:extensions/file"],
 
