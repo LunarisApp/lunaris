@@ -1,5 +1,17 @@
 # @lunarisapp/plugin-sdk
 
+## 0.12.9
+
+### Patch Changes
+
+- [#192](https://github.com/LunarisApp/lunaris/pull/192) [`d01917d`](https://github.com/LunarisApp/lunaris/commit/d01917d83c22c154b099b118754037d1f831b1a0) Thanks [@MrLightful](https://github.com/MrLightful)! - Refresh SDK and UI dependencies.
+
+- [#179](https://github.com/LunarisApp/lunaris/pull/179) [`ab9df48`](https://github.com/LunarisApp/lunaris/commit/ab9df488eb3eee3e2133e22b1e7ac6b91e769103) Thanks [@MrLightful](https://github.com/MrLightful)! - Rebuild the SDK and UI packages with the workspace lockfile updated for the Fumadocs migration.
+
+- [#194](https://github.com/LunarisApp/lunaris/pull/194) [`fa966c1`](https://github.com/LunarisApp/lunaris/commit/fa966c1487cea6b488fda1cad4382fde04a6473c) Thanks [@MrLightful](https://github.com/MrLightful)! - Pin Cypress to the version that passes the passkey browser test.
+
+- [#169](https://github.com/LunarisApp/lunaris/pull/169) [`1285f76`](https://github.com/LunarisApp/lunaris/commit/1285f76315bdac8c224a0d69245190a904b6b5e7) Thanks [@MrLightful](https://github.com/MrLightful)! - Rebuild the SDK with the updated workspace lockfile.
+
 ## 0.12.8
 
 ### Patch Changes

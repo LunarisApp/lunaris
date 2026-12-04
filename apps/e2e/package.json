@@ -12,7 +12,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "cypress": "^16.3.0",
+    "cypress": "15.21.1",
     "typescript": "^7.0.2"
   }
 }
