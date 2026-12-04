@@ -2,7 +2,7 @@
 
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { StrictMode } from "react";
-import { MemoryRouter, Route, Routes } from "react-router";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AuthGuard from "./auth-guard";
 
@@ -82,6 +82,11 @@ vi.mock("./power-sync-boundary", () => ({
   ),
 }));
 
+function VerificationRoute() {
+  const { search } = useLocation();
+  return <div data-testid="verification-redirect">{search}</div>;
+}
+
 function guardRoutes(
   initialEntry:
     | string
@@ -97,6 +102,7 @@ function guardRoutes(
             path=":organizationSlug"
           />
         </Route>
+        <Route element={<VerificationRoute />} path="/auth/verify-email" />
       </Routes>
     </MemoryRouter>
   );
@@ -147,6 +153,33 @@ describe("AuthGuard routing", () => {
       refetch: refetchSession,
     });
   });
+
+  it.each([
+    ["/workspaces?tab=recent#verify", "/workspaces?tab=recent#verify"],
+    [
+      "/?region=local&redirectTo=%2Fworkspaces%3Ftab%3Drecent%23verify",
+      "/workspaces?tab=recent#verify",
+    ],
+    ["/?region=local", null],
+  ])(
+    "sets the verification destination from %s",
+    async (entry, expectedDestination) => {
+      const session = createSession("user-1", "org-1");
+      session.user.emailVerified = false;
+      useSession.mockReturnValue({
+        data: session,
+        isPending: false,
+        refetch: refetchSession,
+      });
+
+      const view = renderGuard(entry);
+      const { textContent } = await view.findByTestId("verification-redirect");
+
+      expect(new URLSearchParams(textContent ?? "").get("redirectTo")).toBe(
+        expectedDestination
+      );
+    }
+  );
 
   it("identifies users and organizations without profile PII", async () => {
     renderGuard();
