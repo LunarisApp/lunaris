@@ -96,10 +96,11 @@ jobs:
       - name: Print redacted verification response
         if: always()
         run: |
+          set -o pipefail
           if ! sudo test -s /tmp/auth-wire.pcap; then exit 0; fi
           sudo kill -INT "$(cat /tmp/auth-tcpdump.pid)" || true
           sleep 1
-          sudo tshark -r /tmp/auth-wire.pcap -d tcp.port==3000,http \
+          sudo cat /tmp/auth-wire.pcap | tshark -r - -d tcp.port==3000,http \
             -Y 'http.request.uri contains "/auth/verify-email?token=" || http.location contains "localhost:5173"' \
             -T fields -E separator=/t -e frame.number -e http.request_in -e http.request.uri -e http.response.code -e http.location \
             | python3 -c 'import re,sys; print(re.sub(r"([?&]token=)[^&\s]+", r"\1[redacted]", sys.stdin.read()))'
