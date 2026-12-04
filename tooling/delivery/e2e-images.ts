@@ -26,7 +26,8 @@ const login = Bun.spawn(
 if (await login.exited) {
   throw new Error("Registry login failed");
 }
-for (const reference of Object.values(images)) {
+const localWebImage = process.env.E2E_LOCAL_WEB_IMAGE;
+for (const reference of localWebImage ? [images.api] : Object.values(images)) {
   run("docker", ["pull", reference], { inheritOutput: true });
 }
 run(
@@ -91,7 +92,7 @@ for (const port of [5173, 4173]) {
       "VITE_REGION_DIRECTORY_URL=/regions.json",
       "-e",
       'VITE_REGION_DIRECTORY_JSON={"schemaVersion":1,"regions":[{"regionId":"local","displayName":"Local","manifestUrl":"http://localhost:3000/v1/manifest","status":"available"}]}',
-      images.web,
+      localWebImage ?? images.web,
     ],
     { inheritOutput: true }
   );

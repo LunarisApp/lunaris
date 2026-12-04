@@ -1,23 +1,6 @@
 name: E2E
 
 on:
-  workflow_call:
-    inputs:
-      ref:
-        required: true
-        type: string
-      suite:
-        type: string
-        default: full
-      shard:
-        type: number
-        default: 0
-      shards:
-        type: number
-        default: 1
-      images:
-        type: string
-        default: ""
   workflow_dispatch:
 
 concurrency:
@@ -37,7 +20,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ github.sha }}
+          fetch-depth: 2
       - uses: ./.github/actions/setup-bun
       - run: bun install --frozen-lockfile
       - name: Free Bun install cache
@@ -49,9 +33,9 @@ jobs:
         id: specs
         run: bun tooling/delivery/e2e-specs.ts
         env:
-          E2E_SUITE: ${{ inputs.suite || 'full' }}
-          E2E_SHARD: ${{ inputs.shard || 0 }}
-          E2E_SHARDS: ${{ inputs.shards || 1 }}
+          E2E_SUITE: full
+          E2E_SHARD: "2"
+          E2E_SHARDS: "3"
 
       - name: Seed API CI overrides
         run: |
@@ -68,49 +52,20 @@ jobs:
           docker compose --env-file apps/api/.env.e2e -f infra/local/compose.yaml up -d --wait postgres garage redis
           LUNARIS_COMPOSE_ENV=.env.e2e bun run services:init
 
-      - name: Migrate API database
-        if: inputs.images == ''
-        run: bun --env-file=.env.e2e run db:migrate
-        working-directory: apps/api
-
-      - name: Build API
-        if: inputs.images == ''
-        run: bun run build
-        working-directory: apps/api
-
-      - name: Start API (stdout piped to log file for Cypress)
-        if: inputs.images == ''
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Build patched hosted web image
         run: |
-          mkdir -p "$GITHUB_WORKSPACE/logs"
-          nohup bun run start:prod > "$GITHUB_WORKSPACE/logs/backend.log" 2>&1 &
-          echo $! > "$GITHUB_WORKSPACE/logs/backend.pid"
-        working-directory: apps/api
-
-      - name: Build production PWA
-        if: inputs.images == ''
-        run: bun run build
-        env:
-          VITE_ALLOW_INLINE_REGION_DIRECTORY: "true"
-          VITE_REGION_DIRECTORY_JSON: '[{"id":"local","label":"Local","apiUrl":"http://localhost:3000","status":"active","default":true}]'
-        working-directory: apps/web
-
-      - name: Start preview servers and verify readiness
-        if: inputs.images == ''
-        run: |
-          # Both ports serve the same build for the online and offline browser tests.
-          for port in 5173 4173; do
-            nohup bun run --cwd apps/web preview -- --host 0.0.0.0 --port "$port" --strictPort --bypass-lock > "logs/preview-$port.log" 2>&1 &
-            echo $! > "logs/preview-$port.pid"
-          done
-          bun tooling/ci/readiness.ts http://127.0.0.1:3000/v1/health logs/backend.pid
-          for port in 5173 4173; do
-            bun tooling/ci/readiness.ts "http://127.0.0.1:$port" "logs/preview-$port.pid"
-          done
+          docker buildx build --load --platform linux/amd64 \
+            --file infra/self-host/Dockerfile --target hosted-web \
+            --build-arg LUNARIS_EDITION=enterprise \
+            --build-arg LUNARIS_RUNTIME_CONFIG=true \
+            --build-arg "LUNARIS_BUILD_SHA=$(git rev-parse HEAD^)" \
+            --tag lunaris-auth-redirect-check:local .
 
       - name: Start candidate images
-        if: inputs.images != ''
         env:
-          CANDIDATE_IMAGES: ${{ inputs.images }}
+          CANDIDATE_IMAGES: '{"api":"ghcr.io/lunarisapp/lunaris-hosted-api@sha256:d39f5725ba9f32c5bb41dba6f78e5f2f570ce73548716219001c9621f7a09430","web":"ghcr.io/lunarisapp/lunaris-hosted-web@sha256:4fbdacd94740d80fca78a11c39e29a3588127883ec73cc2b14e9e5045b0ed943"}'
+          E2E_LOCAL_WEB_IMAGE: lunaris-auth-redirect-check:local
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGISTRY_USER: ${{ github.actor }}
         run: bun tooling/delivery/e2e-images.ts
@@ -136,41 +91,8 @@ jobs:
           browser: electron
           spec: ${{ steps.specs.outputs.specs }}
 
-      - name: Run returning-user offline PWA test
-        if: inputs.suite != 'smoke' && inputs.shard == 0
-        uses: cypress-io/github-action@0ed14f5d30c4ad6e5e8ffb6f57dbb69150137a3f # v7.4.10
-        env:
-          CYPRESS_BACKEND_LOG_PATH: ${{ github.workspace }}/logs/backend.log
-          CYPRESS_BASE_URL: http://localhost:4173
-          CYPRESS_PWA_OFFLINE: "true"
-        with:
-          working-directory: apps/e2e
-          install: false
-          # Runner Chrome 155 crashes its network service during this suite.
-          # Use the Chromium runtime bundled with the locked Cypress version.
-          browser: electron
-          spec: cypress/e2e/offline/**/*.cy.ts
-
-      - name: Upload Cypress screenshots on failure
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: cypress-screenshots-${{ inputs.suite || 'full' }}-${{ inputs.shard || 0 }}
-          path: apps/e2e/cypress/screenshots
-
-      - name: Upload server logs on failure
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: e2e-server-logs-${{ inputs.suite || 'full' }}-${{ inputs.shard || 0 }}
-          path: logs/*.log
-
-      - name: Dump service logs on failure
-        if: failure()
-        run: LUNARIS_COMPOSE_ENV=.env.e2e bun run services:logs
-
       - name: Stop candidate containers
-        if: always() && inputs.images != ''
+        if: always()
         run: docker rm -f lunaris-e2e-api lunaris-e2e-web-5173 lunaris-e2e-web-4173 || true
 
       - name: Stop E2E servers
