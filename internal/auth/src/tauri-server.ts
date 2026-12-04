@@ -1,3 +1,4 @@
+import { getAuthStateVerificationIdentifier } from "@better-auth/core/utils/state";
 import { tauri } from "@dreamshive/better-auth-tauri";
 import { type BetterAuthPlugin, HIDE_METADATA } from "better-auth";
 import { APIError, createAuthEndpoint } from "better-auth/api";
@@ -152,7 +153,9 @@ function createLunarisAuthorizationProxy(options: LunarisTauriServerOptions) {
         googleClientId: options.googleClientId,
       });
       const verification =
-        await ctx.context.internalAdapter.findVerificationValue(state);
+        await ctx.context.internalAdapter.findVerificationValue(
+          getAuthStateVerificationIdentifier(state)
+        );
       validateDesktopOAuthState(state, verification);
 
       const stateCookie = ctx.context.createAuthCookie("state", {
