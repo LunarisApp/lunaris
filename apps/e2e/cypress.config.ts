@@ -217,6 +217,11 @@ export default defineConfig({
           return readFileSync(logPath).byteLength;
         },
 
+        authRedirectTrace(navigation: string[]) {
+          console.log("[auth-browser-navigation]", JSON.stringify(navigation));
+          return null;
+        },
+
         generateTotp({ secret }: { secret: string }): string {
           return generateTotp(secret);
         },

@@ -1,6 +1,21 @@
 /// <reference path="../../support/index.d.ts" />
 
 describe("auth/register", () => {
+  let navigation: string[] | undefined;
+  const safeUrl = (url: string) =>
+    url.replace(/([?&]token=)[^&#]*/gi, "$1[redacted]");
+
+  Cypress.on("url:changed", (url) => {
+    navigation?.push(safeUrl(url));
+  });
+
+  afterEach(() => {
+    if (navigation) {
+      cy.task("authRedirectTrace", navigation);
+      navigation = undefined;
+    }
+  });
+
   beforeEach(() => {
     cy.resetE2eState();
   });
@@ -77,6 +92,9 @@ describe("auth/register", () => {
       );
       cy.location("search").should("include", "redirectTo=");
 
+      cy.then(() => {
+        navigation = [];
+      });
       cy.verifyEmailViaLog(email);
 
       cy.location("pathname", { timeout: 15_000 }).should("eq", "/workspaces");
