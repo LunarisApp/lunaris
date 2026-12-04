@@ -97,8 +97,9 @@ jobs:
       - name: Start preview servers and verify readiness
         if: inputs.images == ''
         run: |
+          # Both ports serve the same build for the online and offline browser tests.
           for port in 5173 4173; do
-            nohup bun run --cwd apps/web preview -- --host 0.0.0.0 --port "$port" --strictPort > "logs/preview-$port.log" 2>&1 &
+            nohup bun run --cwd apps/web preview -- --host 0.0.0.0 --port "$port" --strictPort --bypass-lock > "logs/preview-$port.log" 2>&1 &
             echo $! > "logs/preview-$port.pid"
           done
           bun tooling/ci/readiness.ts http://127.0.0.1:3000/v1/health logs/backend.pid

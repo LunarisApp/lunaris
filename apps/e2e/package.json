@@ -11,8 +11,8 @@
     "typecheck": "tsc --noEmit -p cypress/tsconfig.json"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
-    "cypress": "^15.21.1",
+    "@types/node": "^26.6.11",
+    "cypress": "^16.3.0",
     "typescript": "^7.0.2"
   }
 }
