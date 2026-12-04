@@ -53,7 +53,7 @@ jobs:
 
       - name: Start candidate images
         env:
-          CANDIDATE_{"api":"ghcr.io/lunarisapp/lunaris-hosted-api@sha256:d39f5725ba9f32c5bb41dba6f78e5f2f570ce73548716219001c9621f7a09430","web":"ghcr.io/lunarisapp/lunaris-hosted-web@sha256:4fbdacd94740d80fca78a11c39e29a3588127883ec73cc2b14e9e5045b0ed943"}: '{"api":"ghcr.io/lunarisapp/lunaris-hosted-api@sha256:d39f5725ba9f32c5bb41dba6f78e5f2f570ce73548716219001c9621f7a09430","web":"ghcr.io/lunarisapp/lunaris-hosted-web@sha256:4fbdacd94740d80fca78a11c39e29a3588127883ec73cc2b14e9e5045b0ed943"}'
+          CANDIDATE_IMAGES: '{"api":"ghcr.io/lunarisapp/lunaris-hosted-api@sha256:d39f5725ba9f32c5bb41dba6f78e5f2f570ce73548716219001c9621f7a09430","web":"ghcr.io/lunarisapp/lunaris-hosted-web@sha256:4fbdacd94740d80fca78a11c39e29a3588127883ec73cc2b14e9e5045b0ed943"}'
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REGISTRY_USER: ${{ github.actor }}
         run: bun tooling/delivery/e2e-images.ts
