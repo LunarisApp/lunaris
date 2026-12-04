@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import { memoryAdapter } from "better-auth/adapters/memory";
 import { APIError } from "better-auth/api";
+import { betterAuth } from "better-auth/minimal";
 import {
   lunarisTauriServer,
   validateDesktopOAuthState,
@@ -41,6 +43,36 @@ describe("Lunaris Tauri server adapter", () => {
     expect(plugin.hooks?.after).toBeDefined();
     expect(plugin.onRequest).toBeUndefined();
     expect(plugin.endpoints?.tauriAuthorizationProxy).toBeDefined();
+  });
+
+  it("redirects to Google using the state created by social sign-in", async () => {
+    const auth = betterAuth({
+      baseURL,
+      basePath: "/auth",
+      database: memoryAdapter({ verification: [] }),
+      plugins: [lunarisTauriServer({ googleClientId: clientId })],
+      secret: "test-secret-at-least-thirty-two-characters",
+      socialProviders: {
+        google: { clientId, clientSecret: "google-test-secret" },
+      },
+      trustedOrigins: ["lunaris://"],
+    });
+    const { url } = await auth.api.signInSocial({
+      body: {
+        callbackURL: "lunaris:///?region=us",
+        disableRedirect: true,
+        provider: "google",
+      },
+    });
+    expect(url).toBeDefined();
+
+    const proxyURL = new URL(`${baseURL}/tauri-authorization-proxy`);
+    proxyURL.searchParams.set("authorizationURL", url!);
+    const response = await auth.handler(new Request(proxyURL));
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get("location")).toBe(url!);
+    expect(response.headers.get("set-cookie")).toContain(".state=");
   });
 });
 
