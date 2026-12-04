@@ -2,6 +2,7 @@ import { Button } from "@lunarisapp/ui/components/button";
 import { PanelError } from "@lunarisapp/ui/components/panel-error";
 import { getUserFacingDescription, getUserFacingError } from "@repo/data/http";
 import {
+  appendRedirectToPath,
   buildAuthRedirectPath,
   getAccountSwitchTargetUserId,
 } from "@repo/features/auth/redirect";
@@ -336,7 +337,22 @@ function ReadyAuthGuard({
   const isAnonymous = session.user.isAnonymous;
   const needsVerification = !(isAnonymous || session.user.emailVerified);
   if (needsVerification) {
-    return <Navigate replace to={pathWithRegion("/auth/verify-email")} />;
+    const verificationPath = pathWithRegion("/auth/verify-email");
+    const redirectTo = new URLSearchParams(location.search).get("redirectTo");
+    if (!redirectTo && location.pathname !== "/") {
+      return (
+        <Navigate
+          replace
+          to={buildAuthRedirectPath(verificationPath, location)}
+        />
+      );
+    }
+    return (
+      <Navigate
+        replace
+        to={appendRedirectToPath(verificationPath, redirectTo)}
+      />
+    );
   }
 
   const needsOnboarding =
