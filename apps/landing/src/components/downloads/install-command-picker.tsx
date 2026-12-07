@@ -1,13 +1,8 @@
 "use client";
 
 import { Copy01Icon, HugeiconsIcon, Tick02Icon } from "@lunarisapp/ui/icons";
-import {
-	Tabs,
-	TabsContent,
-	TabsList,
-	TabsTrigger,
-} from "@lunarisapp/ui/components/tabs";
 import { useEffect, useState } from "react";
+import { DownloadTabs } from "./download-tabs";
 
 interface InstallMethod {
 	label: string;
@@ -28,37 +23,21 @@ export function InstallCommandPicker({
 	manualCopyLabel: string;
 }) {
 	return (
-		<Tabs className="min-w-0 flex-col gap-3" defaultValue={methods[0].label}>
-			<TabsList
-				activateOnFocus
-				aria-label={methodLabel}
-				className="max-w-full items-stretch gap-1 self-start rounded-xl bg-olive-950/5 p-1 dark:bg-white/5"
-			>
-				{methods.map(({ label }) => (
-					<TabsTrigger
-						key={label}
-						value={label}
-						className="h-auto min-h-11 flex-auto rounded-lg px-2 text-xs text-olive-700 whitespace-normal hover:text-olive-950 focus-visible:outline-offset-2 data-active:bg-olive-950 data-active:text-white data-active:hover:text-white sm:px-3 sm:text-sm dark:text-olive-400 dark:hover:text-white dark:data-active:bg-olive-200 dark:data-active:text-olive-950 dark:data-active:hover:text-olive-950 motion-reduce:transition-none"
-					>
-						{label}
-					</TabsTrigger>
-				))}
-			</TabsList>
-			{methods.map(({ label, command }) => (
-				<TabsContent
-					key={label}
-					value={label}
-					className="min-w-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-				>
+		<DownloadTabs
+			label={methodLabel}
+			defaultValue={methods[0].label}
+			options={methods.map(({ label, command }) => ({
+				label,
+				content: (
 					<CopyCommand
 						command={command}
 						copyLabel={copyLabel}
 						copiedLabel={copiedLabel}
 						manualCopyLabel={manualCopyLabel}
 					/>
-				</TabsContent>
-			))}
-		</Tabs>
+				),
+			}))}
+		/>
 	);
 }
 

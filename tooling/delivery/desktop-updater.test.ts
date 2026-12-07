@@ -3,6 +3,7 @@ import {
   completeDesktopAssets,
   createDesktopUpdateManifest,
   desktopAssetNames,
+  macDesktopTargets,
 } from "./desktop-updater";
 import { assetReceiptSchema } from "./product";
 
@@ -90,5 +91,47 @@ test("signed receipts require exactly the correct platform and version files", (
         names.map(() => names[0]!)
       )
     ).toBe(false);
+  }
+});
+
+test("existing macOS updater keys select their native archive and matching signature", () => {
+  for (const adhoc of [false, true]) {
+    const mac = macDesktopTargets.map((target) =>
+      desktopAssetNames("1.2.3", "desktop", adhoc, target)
+    );
+    const macNames = mac.flatMap((assets) => Object.values(assets));
+    const names = macNames.concat(
+      groups
+        .slice(1)
+        .flatMap((group) => Object.values(desktopAssetNames("1.2.3", group)))
+    );
+    expect(completeDesktopAssets("1.2.3", "desktop", macNames)).toBe(true);
+    expect(
+      completeDesktopAssets("1.2.3", "desktop", macNames.slice(0, 3))
+    ).toBe(false);
+
+    const manifest = createDesktopUpdateManifest(
+      "1.2.3",
+      "LunarisApp/lunaris",
+      names,
+      (name) => name
+    );
+    for (const [key, artifacts] of [
+      ["darwin-aarch64", mac[0]!],
+      ["darwin-x86_64", mac[1]!],
+    ] as const) {
+      expect(manifest.platforms[key]).toEqual({
+        url: `https://github.com/LunarisApp/lunaris/releases/download/v1.2.3/${artifacts.update}`,
+        signature: artifacts.signature,
+      });
+    }
+    expect(() =>
+      createDesktopUpdateManifest(
+        "1.2.3",
+        "LunarisApp/lunaris",
+        names.filter((name) => name !== mac[1]!.signature),
+        (name) => name
+      )
+    ).toThrow("Missing signed updater assets");
   }
 });

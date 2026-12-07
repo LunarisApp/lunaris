@@ -311,10 +311,19 @@ jobs:
 
   build-desktop:
     environment: release
-    name: Build Desktop
+    name: Build Desktop (${{ matrix.target }})
     needs: signing
-    # Both Rust targets and Bun sidecars cross-compile on the Intel runner.
-    runs-on: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: aarch64-apple-darwin
+            arch: arm64
+            runner: macos-15
+          - target: x86_64-apple-darwin
+            arch: x86_64
+            runner: macos-15-intel
     permissions:
       contents: write
       actions: read
@@ -352,7 +361,7 @@ jobs:
         if: steps.restore.outputs.cached != 'true'
         with:
           toolchain: 1.96.0
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+          targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@eedcf2fb1c22f010a0eb66b92f378c110977f266 # v2
         if: steps.restore.outputs.cached != 'true'
         with:
@@ -404,14 +413,14 @@ jobs:
           TAURI_UPDATER_PUBLIC_KEY: ${{ vars.TAURI_UPDATER_PUBLIC_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: bun .delivery-tools/tooling/delivery/desktop-updater-config.ts
-      - name: Build universal Desktop app
+      - name: Build Desktop app
         if: steps.restore.outputs.cached != 'true'
         env:
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
           APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        run: bun run --cwd apps/desktop tauri:build -- --target universal-apple-darwin --bundles app,dmg --config ../../artifacts/desktop-updater.conf.json
+        run: bun run --cwd apps/desktop tauri:build -- --target ${{ matrix.target }} --bundles app,dmg --config ../../artifacts/desktop-updater.conf.json
       - name: Notarize Desktop disk image
         if: steps.restore.outputs.cached != 'true' && needs.signing.outputs.mode == 'signed'
         env:
@@ -420,7 +429,7 @@ jobs:
         run: |
           # Tauri notarizes the app before creating and signing the disk image.
           # Submit the final DMG separately so its own Gatekeeper assessment passes.
-          dmg_path="$(find target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' -print -quit)"
+          dmg_path="$(find target/${{ matrix.target }}/release/bundle/dmg -maxdepth 1 -name '*.dmg' -print -quit)"
           test -n "$dmg_path"
           xcrun notarytool submit "$dmg_path" \
             --key "$APPLE_API_KEY_PATH" \
@@ -432,17 +441,18 @@ jobs:
         if: steps.restore.outputs.cached != 'true'
         shell: bash
         run: |
-          app_path="$(find target/universal-apple-darwin/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)"
-          dmg_path="$(find target/universal-apple-darwin/release/bundle/dmg -maxdepth 1 -name '*.dmg' -print -quit)"
+          app_path="$(find target/${{ matrix.target }}/release/bundle/macos -maxdepth 1 -name '*.app' -print -quit)"
+          dmg_path="$(find target/${{ matrix.target }}/release/bundle/dmg -maxdepth 1 -name '*.dmg' -print -quit)"
           test -n "$app_path"
           test -n "$dmg_path"
-          for notice in LICENSE THIRD-PARTY-NOTICES.md THIRD-PARTY-LICENSES.md EXTEND-LICENSE.txt RUST-LICENSES.txt BUN-RUNTIME.md AGENT-aarch64-apple-darwin-LICENSES.md AGENT-x86_64-apple-darwin-LICENSES.md; do
+          for notice in LICENSE THIRD-PARTY-NOTICES.md THIRD-PARTY-LICENSES.md EXTEND-LICENSE.txt RUST-LICENSES.txt BUN-RUNTIME.md AGENT-${{ matrix.target }}-LICENSES.md; do
             test -s "$app_path/Contents/Resources/notices/$notice"
           done
           binary="$app_path/Contents/MacOS/lunaris-desktop"
-          lipo -info "$binary"
+          test "$(lipo -archs "$binary")" = "${{ matrix.arch }}"
           codesign --verify --deep --strict --verbose=2 "$app_path"
           sidecar="$app_path/Contents/MacOS/lunaris-agent"
+          test "$(lipo -archs "$sidecar")" = "${{ matrix.arch }}"
           codesign --verify --strict --verbose=2 "$sidecar"
           codesign --display --entitlements - --xml "$sidecar" > "$RUNNER_TEMP/agent-entitlements.plist"
           /usr/libexec/PlistBuddy -c 'Print :com.apple.security.cs.allow-jit' "$RUNNER_TEMP/agent-entitlements.plist" | grep -qx true
@@ -471,17 +481,16 @@ jobs:
 
       - name: Package verified Desktop artifacts
         if: steps.restore.outputs.cached != 'true'
-        run: bun .delivery-tools/tooling/delivery/desktop-artifacts.ts universal-apple-darwin
+        run: bun .delivery-tools/tooling/delivery/desktop-artifacts.ts ${{ matrix.target }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.restore.outputs.cached != 'true'
         with:
           overwrite: true
-          name: release-desktop
+          name: desktop-build-${{ matrix.target }}
           path: |
             dist/*.dmg
             dist/*.app.tar.gz
             dist/*.sig
-            dist/SHA256SUMS
           if-no-files-found: error
 
       - name: Clean up Apple signing credentials
@@ -493,6 +502,50 @@ jobs:
           fi
           rm -f "$RUNNER_TEMP/apple-certificate.p12" "$RUNNER_TEMP"/AuthKey_*.p8
 
+  persist-desktop:
+    name: Persist macOS Desktop artifacts
+    needs: build-desktop
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      actions: read
+    env:
+      PRODUCT_VERSION: ${{ inputs.version }}
+      PRODUCT_GROUP: desktop
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      LUNARIS_BUILD_SHA: ${{ inputs.ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Check out current release tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: .delivery-tools
+          sparse-checkout: |
+            tooling/delivery
+            tooling/release/automation
+      - uses: ./.github/actions/setup-bun
+      - id: restore
+        run: bun install --frozen-lockfile --ignore-scripts && bun .delivery-tools/tooling/delivery/product-release.ts restore dist
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        if: steps.restore.outputs.cached != 'true'
+        with:
+          pattern: desktop-build-*
+          merge-multiple: true
+          path: dist
+      - name: Generate combined macOS checksums
+        if: steps.restore.outputs.cached != 'true'
+        working-directory: dist
+        run: sha256sum -- *.dmg *.app.tar.gz *.sig > SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.restore.outputs.cached != 'true'
+        with:
+          overwrite: true
+          name: release-desktop
+          path: dist/
+          if-no-files-found: error
       - name: Persist immutable product assets
         run: bun .delivery-tools/tooling/delivery/product-release.ts upload dist
 

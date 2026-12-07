@@ -36,6 +36,52 @@ describe("GitHub desktop downloads", () => {
 		).toEqual(latest);
 		expect(calls).toEqual(["latest", "tags/v1.2.3"]);
 	});
+	test("selects native Mac downloads and preserves universal fallback", async () => {
+		const arm = "Lunaris-desktop-1.2.3-aarch64-apple-darwin.dmg";
+		const intel = "Lunaris-desktop-1.2.3-x86_64-apple-darwin.dmg";
+		const request = () =>
+			Promise.resolve(
+				Response.json({
+					...release,
+					assets: [arm, intel].map((name) => ({
+						name,
+						size: 1024,
+						state: "uploaded",
+					})),
+				}),
+			);
+
+		for (const [architecture, filename] of [
+			["arm64", arm],
+			["intel", intel],
+		] as const) {
+			const latest = await resolveReleaseDownload(
+				"macos",
+				request,
+				architecture,
+			);
+			expect(latest.url).toEndWith(filename);
+			expect(
+				await resolveVersionedReleaseDownload(
+					"macos",
+					"1.2.3",
+					filename,
+					request,
+				),
+			).toEqual(latest);
+		}
+		await expect(
+			resolveReleaseDownload("macos", request),
+		).rejects.toMatchObject({
+			kind: "choose_mac_architecture",
+		});
+		const legacy = await resolveReleaseDownload(
+			"macos",
+			() => Promise.resolve(Response.json(release)),
+			"intel",
+		);
+		expect(legacy.url).toEndWith(assetName);
+	});
 	test("keeps historical desktop tags downloadable", async () => {
 		const calls: string[] = [];
 		const result = await resolveGithubReleaseDownload(

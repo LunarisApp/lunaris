@@ -1,7 +1,7 @@
 # Download Lunaris
 
 - [Web app](https://web.lunaris.app) runs directly in the browser.
-- [macOS installer](https://lunaris.app/download/macos) (`.dmg`) for Apple Silicon and Intel on macOS 13 or later.
+- macOS installers (`.dmg`) for [Apple Silicon](https://lunaris.app/download/macos?arch=arm64) and [Intel](https://lunaris.app/download/macos?arch=intel) on macOS 13 or later.
 - [Windows installer](https://lunaris.app/download/windows) (`.exe`) for 64-bit Intel and AMD computers.
 - [Linux package](https://lunaris.app/download/linux) (`.deb`) for Debian and Ubuntu on 64-bit Intel and AMD computers.
 
