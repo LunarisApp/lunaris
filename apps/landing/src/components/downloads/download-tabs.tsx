@@ -23,19 +23,24 @@ export function DownloadTabs({
 	defaultValue: string;
 }) {
 	return (
-		<Tabs className="min-w-0 flex-col gap-3" defaultValue={defaultValue}>
+		<Tabs className="min-w-0 flex-col gap-2" defaultValue={defaultValue}>
 			<TabsList
+				variant="line"
 				activateOnFocus
 				aria-label={label}
-				className="max-w-full items-stretch gap-1 self-start rounded-xl bg-olive-950/5 p-1 dark:bg-white/5"
+				className="max-w-full items-stretch gap-0 self-start border-b border-olive-950/15 p-0 group-data-horizontal/tabs:h-auto dark:border-white/15"
 			>
 				{options.map(({ label }) => (
 					<TabsTrigger
 						key={label}
 						value={label}
-						className="h-auto min-h-11 flex-auto rounded-lg px-2 text-xs text-olive-700 whitespace-normal hover:text-olive-950 focus-visible:outline-offset-2 data-active:bg-olive-950 data-active:text-white data-active:hover:text-white sm:px-3 sm:text-sm dark:text-olive-400 dark:hover:text-white dark:data-active:bg-olive-200 dark:data-active:text-olive-950 dark:data-active:hover:text-olive-950 motion-reduce:transition-none"
+						className="group/download-tab relative h-auto min-h-9 flex-none rounded-none px-2.5 text-sm whitespace-nowrap text-olive-700 transition-colors hover:text-olive-950 focus-visible:z-10 focus-visible:outline-offset-[-2px] data-active:text-olive-950 after:hidden dark:text-olive-400 dark:hover:text-white dark:data-active:text-white max-sm:min-h-11 [@media(pointer:coarse)]:min-h-11 motion-reduce:transition-none"
 					>
 						{label}
+						<span
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-x-2.5 -bottom-px h-0.5 bg-current opacity-0 group-data-active/download-tab:opacity-100"
+						/>
 					</TabsTrigger>
 				))}
 			</TabsList>
