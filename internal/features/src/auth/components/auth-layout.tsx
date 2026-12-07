@@ -1,6 +1,7 @@
-import { LunarisMark } from "../../brand";
 import { Card } from "@lunarisapp/ui/components/card";
 import type { ReactNode } from "react";
+import { AppUpdateButton } from "../../app-update";
+import { LunarisMark } from "../../brand";
 import lunarLandscape from "../../brand/lunar-landscape.webp";
 import { RegionIndicator } from "./region-indicator";
 import { RegionSwitcher } from "./region-switcher";
@@ -21,7 +22,7 @@ export function AuthLayout({
   children,
 }: AuthLayoutProps) {
   return (
-    <main className="grid min-h-dvh place-items-center px-4 py-6 sm:px-8">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 py-6 sm:px-8">
       <Card className="grid w-full max-w-md gap-0 py-0 md:max-w-4xl md:grid-cols-2">
         <aside
           aria-hidden="true"
@@ -62,6 +63,7 @@ export function AuthLayout({
           {regionControl === "full" && <RegionSwitcher />}
         </section>
       </Card>
+      <AppUpdateButton showLabel />
     </main>
   );
 }

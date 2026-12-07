@@ -42,8 +42,10 @@ export function useAppUpdate() {
 }
 
 export function AppUpdateButton({
+  showLabel = false,
   size = "default",
 }: {
+  showLabel?: boolean;
   size?: "xs" | "default";
 }) {
   const { t } = useTranslation();
@@ -76,7 +78,9 @@ export function AppUpdateButton({
       : label;
 
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div
+      className={`flex flex-col gap-1 ${showLabel ? "items-center" : "items-start"}`}
+    >
       <Button
         aria-label={accessibleLabel}
         className={`group/app-update gap-0 ${size === "xs" ? "px-[5px]" : "px-[7px]"}`}
@@ -84,19 +88,26 @@ export function AppUpdateButton({
         aria-busy={pending || Boolean(phase)}
         onClick={() => void applyUpdate()}
         size={size}
+        type="button"
         variant="secondary"
       >
         <HugeiconsIcon icon={Refresh01Icon} />
         <span
           aria-hidden="true"
-          className="grid grid-cols-[0fr] opacity-0 transition-[grid-template-columns,opacity] duration-200 ease-out group-hover/app-update:grid-cols-[1fr] group-hover/app-update:opacity-100 group-focus-visible/app-update:grid-cols-[1fr] group-focus-visible/app-update:opacity-100 group-aria-busy/app-update:grid-cols-[1fr] group-aria-busy/app-update:opacity-100 motion-reduce:transition-none"
+          className={
+            showLabel
+              ? "grid grid-cols-[1fr]"
+              : "grid grid-cols-[0fr] opacity-0 transition-[grid-template-columns,opacity] duration-200 ease-out group-hover/app-update:grid-cols-[1fr] group-hover/app-update:opacity-100 group-focus-visible/app-update:grid-cols-[1fr] group-focus-visible/app-update:opacity-100 group-aria-busy/app-update:grid-cols-[1fr] group-aria-busy/app-update:opacity-100 motion-reduce:transition-none"
+          }
         >
           <span className="min-w-0 overflow-hidden">
             <span
               className={`flex items-center ${size === "xs" ? "gap-1 pl-1" : "gap-1.5 pl-1.5"}`}
             >
               <span>{accessibleLabel}</span>
-              {!requiresRestart && <Kbd>{formatHotkeyDisplay("Mod+R")}</Kbd>}
+              {!(showLabel || requiresRestart) && (
+                <Kbd>{formatHotkeyDisplay("Mod+R")}</Kbd>
+              )}
             </span>
           </span>
         </span>
