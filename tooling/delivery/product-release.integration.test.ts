@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Candidate } from "./candidate";
-import { desktopAssetNames } from "./desktop-updater";
+import { desktopAssetNames, macDesktopTargets } from "./desktop-updater";
 import type { ProductPlan } from "./product";
 
 const roots: string[] = [];
@@ -427,7 +427,11 @@ test("finalization publishes complete updater metadata before making the release
         ? macCliAssets
         : group === "self-hosted"
           ? ["install.sh", "lunaris-self-hosted-0.9.1.tar.gz"]
-          : [...new Set(Object.values(desktopAssetNames("0.9.1", group)))];
+          : group === "desktop"
+            ? macDesktopTargets.flatMap((target) =>
+                Object.values(desktopAssetNames("0.9.1", group, false, target))
+              )
+            : [...new Set(Object.values(desktopAssetNames("0.9.1", group)))];
     for (const name of names) {
       writeFileSync(join(f.root, "dist", name), `fixture ${name}`);
     }
@@ -474,6 +478,20 @@ test("finalization publishes complete updater metadata before making the release
   expect(feed.version).toBe("0.9.1");
   expect(Object.keys(feed.platforms)).toHaveLength(4);
   expect(feed.platforms["linux-x86_64"].url).toEndWith(".AppImage");
+  for (const [key, target] of [
+    ["darwin-aarch64", macDesktopTargets[0]],
+    ["darwin-x86_64", macDesktopTargets[1]],
+  ] as const) {
+    const { installer, update, signature } = desktopAssetNames(
+      "0.9.1",
+      "desktop",
+      false,
+      target
+    );
+    expect(feed.platforms[key].url).toEndWith(update);
+    expect(feed.platforms[key].signature).toBe(`fixture ${signature}`);
+    expect(published.files["v0.9.1/SHA256SUMS"]).toContain(installer);
+  }
   expect(published.files["v0.9.1/SHA256SUMS"]).toContain(
     "desktop-updater.json"
   );

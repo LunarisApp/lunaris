@@ -56,7 +56,7 @@ remote_branch_sha="$(
 )"
 git -C "$tap_directory" checkout -B "$branch" origin/main
 
-bun tooling/release/homebrew.ts \
+bun "$(dirname "${BASH_SOURCE[0]}")/homebrew.ts" \
   "$component" \
   "$version" \
   "$signing_mode" \

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	type MacArchitecture,
 	ReleaseDownloadError,
 	type ReleaseDownload,
 	type ReleaseTarget,
@@ -13,7 +14,10 @@ function context(target: string) {
 }
 
 function dependencies(
-	resolve: (target: ReleaseTarget) => Promise<ReleaseDownload>,
+	resolve: (
+		target: ReleaseTarget,
+		architecture?: MacArchitecture,
+	) => Promise<ReleaseDownload>,
 ) {
 	const events: Record<string, unknown>[] = [];
 	const errors: Error[] = [];
@@ -66,6 +70,44 @@ describe("download route", () => {
 				version: "1.2.3",
 			},
 		});
+	});
+
+	test("passes the Mac architecture from the download link", async () => {
+		const url =
+			"https://github.com/LunarisApp/lunaris/releases/download/v1.2.3/Lunaris-desktop-1.2.3-x86_64-apple-darwin.dmg";
+		const state = dependencies(async (target, architecture) => {
+			expect(target).toBe("macos");
+			expect(architecture).toBe("intel");
+			return {
+				component: "desktop",
+				signingMode: "signed",
+				url,
+				version: "1.2.3",
+			};
+		});
+		const response = await handleDownload(
+			new Request("https://lunaris.app/download/macos?arch=intel"),
+			context("macos"),
+			state.dependencies,
+		);
+		expect(response.headers.get("location")).toBe(url);
+	});
+
+	test("sends the generic Mac link to the localized architecture choices", async () => {
+		const state = dependencies(async () => {
+			throw new ReleaseDownloadError(
+				"choose_mac_architecture",
+				"Choose an installer",
+			);
+		});
+		const response = await handleDownload(
+			new Request("https://lunaris.app/fr/download/macos"),
+			{ params: Promise.resolve({ locale: "fr", target: "macos" }) },
+			state.dependencies,
+		);
+		expect(response.status).toBe(307);
+		expect(response.headers.get("location")).toBe("/fr/downloads#macos");
+		expect(state.errors).toHaveLength(0);
 	});
 
 	test("redirects CLI downloads", async () => {

@@ -153,7 +153,7 @@ jobs:
           path: .delivery-tools
           sparse-checkout: |
             tooling/delivery
-            tooling/release/automation
+            tooling/release
       - uses: ./.github/actions/setup-bun
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun .delivery-tools/tooling/delivery/product-release.ts restore dist
@@ -163,7 +163,7 @@ jobs:
           repository: LunarisApp/homebrew-tap
           path: homebrew-tap
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-      - run: bash tooling/release/publish-homebrew.sh "$COMPONENT" "$VERSION" "$SIGNING_MODE" dist homebrew-tap
+      - run: bash .delivery-tools/tooling/release/publish-homebrew.sh "$COMPONENT" "$VERSION" "$SIGNING_MODE" dist homebrew-tap
         if: env.HOMEBREW_ENABLED == 'true'
         env:
           GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}

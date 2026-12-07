@@ -1,6 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
+  desktopAssetNames,
+  macDesktopTargets,
+} from "../delivery/desktop-updater";
+import {
   checksumForAsset,
   type DistributionComponent,
   type DistributionSigningMode,
@@ -10,7 +14,7 @@ import {
 
 interface HomebrewDefinitionOptions {
   component: DistributionComponent;
-  sha256: string;
+  sha256: string | { arm: string; intel: string };
   signingMode: DistributionSigningMode;
   version: string;
 }
@@ -56,7 +60,9 @@ function renderFormula({
   sha256,
   signingMode,
   version,
-}: Omit<HomebrewDefinitionOptions, "component">): string {
+}: Omit<HomebrewDefinitionOptions, "component" | "sha256"> & {
+  sha256: string;
+}): string {
   const suffix = signingMode === "adhoc" ? "-adhoc" : "";
   return `class Lunaris < Formula
   desc "Native Lunaris control plane CLI and MCP server"
@@ -87,12 +93,21 @@ function renderCask({
   version,
 }: Omit<HomebrewDefinitionOptions, "component">): string {
   const suffix = signingMode === "adhoc" ? "-adhoc" : "";
-  return `cask "lunaris" do
+  const native = typeof sha256 !== "string";
+  const architecture = native
+    ? `\n  arch arm: "${macDesktopTargets[0]}", intel: "${macDesktopTargets[1]}"\n`
+    : "";
+  const checksum =
+    typeof sha256 === "string"
+      ? `sha256 "${sha256}"`
+      : `sha256 arm: "${sha256.arm}",\n         intel: "${sha256.intel}"`;
+  const target = native ? "#{arch}" : "universal";
+  return `cask "lunaris" do${architecture}
   version "${version}"
-  sha256 "${sha256}"
+  ${checksum}
 
   url "https://lunaris.app/download/macos/#{version}/" \\
-      "Lunaris-desktop-#{version}-universal${suffix}.dmg"
+      "Lunaris-desktop-#{version}-${target}${suffix}.dmg"
   name "Lunaris"
   desc "Offline-first collaborative word processor"
   homepage "https://lunaris.app/"
@@ -110,19 +125,22 @@ export function renderHomebrewDefinition(
   if (!isDistributionVersion(options.version)) {
     throw new Error(`Invalid Homebrew version: ${options.version}`);
   }
-  if (!checksumPattern.test(options.sha256)) {
+  const { sha256 } = options;
+  const checksums =
+    typeof sha256 === "string" ? [sha256] : [sha256.arm, sha256.intel];
+  if (!checksums.every((checksum) => checksumPattern.test(checksum))) {
     throw new Error("Invalid Homebrew SHA-256");
   }
-
-  return options.component === "cli"
-    ? {
-        path: "Formula/lunaris.rb",
-        content: renderFormula(options),
-      }
-    : {
-        path: "Casks/lunaris.rb",
-        content: renderCask(options),
-      };
+  if (options.component === "cli") {
+    if (typeof sha256 !== "string") {
+      throw new Error("Expected one Homebrew CLI checksum");
+    }
+    return {
+      path: "Formula/lunaris.rb",
+      content: renderFormula({ ...options, sha256 }),
+    };
+  }
+  return { path: "Casks/lunaris.rb", content: renderCask(options) };
 }
 
 function readDefinitionVersion(content: string, path: string): string {
@@ -143,17 +161,30 @@ export function updateHomebrewTap({
   definition: HomebrewDefinition;
   status: HomebrewUpdateStatus;
 } {
-  const assetName = expectedAssetName(component, version, signingMode);
-  const assetPath = resolve(distDirectory, assetName);
+  const legacy = expectedAssetName(component, version, signingMode);
+  const [arm, intel] = macDesktopTargets.map(
+    (target) =>
+      desktopAssetNames(version, "desktop", signingMode === "adhoc", target)
+        .installer
+  ) as [string, string];
   const checksumPath = resolve(distDirectory, "SHA256SUMS");
-  if (!(existsSync(assetPath) && existsSync(checksumPath))) {
-    throw new Error(`Homebrew release inputs are missing for ${assetName}`);
-  }
-
-  const sha256 = checksumForAsset(
-    readFileSync(checksumPath, "utf8"),
-    assetName
-  );
+  const checksum = (assetName: string) => {
+    if (
+      !(
+        existsSync(resolve(distDirectory, assetName)) &&
+        existsSync(checksumPath)
+      )
+    ) {
+      throw new Error(`Homebrew release inputs are missing for ${assetName}`);
+    }
+    return checksumForAsset(readFileSync(checksumPath, "utf8"), assetName);
+  };
+  const split =
+    component === "desktop" &&
+    [arm, intel].some((asset) => existsSync(resolve(distDirectory, asset)));
+  const sha256 = split
+    ? { arm: checksum(arm), intel: checksum(intel) }
+    : checksum(legacy);
   const definition = renderHomebrewDefinition({
     component,
     sha256,
