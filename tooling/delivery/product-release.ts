@@ -373,7 +373,7 @@ if (mode === "reserve") {
     const assets = readdirSync(directory)
       .filter(
         (name) =>
-          /\.(zip|dmg|exe|deb|tar\.gz|AppImage|sig)$/.test(name) ||
+          /\.(zip|dmg|exe|deb|pkg|msi|tar\.gz|AppImage|sig)$/.test(name) ||
           name === "install.sh"
       )
       .map((name) => ({ name, sha256: hash(resolve(directory, name)) }));

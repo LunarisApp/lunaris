@@ -5,6 +5,18 @@ client. This Rust CLI connects to Lunaris servers and the desktop app.
 
 ## Install
 
+Open [the latest release](https://github.com/LunarisApp/lunaris/releases/latest)
+and expand **Assets**. Choose the file starting with `lunaris-cli-` for your platform:
+
+- **Windows x64:** Open the `.msi` with administrator privileges, then start a new terminal.
+  Uninstall **Lunaris CLI** from Windows Settings.
+- **Linux x64 or ARM64:** Install the matching `.deb` on Debian or Ubuntu with
+  `sudo apt install ./<downloaded-file>.deb`. Remove it with `sudo apt remove lunaris-cli`.
+- **macOS Apple Silicon or Intel:** Open the universal `.pkg` when available.
+  It installs `lunaris` in `/usr/local/bin`.
+
+The install scripts and Homebrew are also available.
+
 On macOS (Apple Silicon or Intel, macOS 13+) or Linux (glibc 2.39+, x64 or ARM64):
 
 ```sh

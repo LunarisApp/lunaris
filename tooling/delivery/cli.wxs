@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="Lunaris CLI" Language="1033" Version="$(var.Version)"
+           Manufacturer="Lunaris" UpgradeCode="D719E1EF-96A3-4DC0-8DC9-2BF8ED131021">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" />
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Lunaris CLI is installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <UIRef Id="WixUI_Minimal" />
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLDIR" Name="Lunaris CLI">
+          <Component Id="Executable" Guid="*" Win64="yes">
+            <File Id="LunarisExe" Source="$(var.PackageDir)\lunaris.exe" KeyPath="yes" />
+            <Environment Id="LunarisPath" Name="PATH" Action="set" Part="last"
+                         Permanent="no" System="yes" Value="[INSTALLDIR]" />
+          </Component>
+          <Component Id="License" Guid="*" Win64="yes">
+            <File Source="$(var.PackageDir)\LICENSE" KeyPath="yes" />
+          </Component>
+          <Component Id="ThirdPartyLicenses" Guid="*" Win64="yes">
+            <File Source="$(var.PackageDir)\THIRD-PARTY-LICENSES.txt" KeyPath="yes" />
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="CLI" Title="Lunaris CLI" Level="1">
+      <ComponentRef Id="Executable" />
+      <ComponentRef Id="License" />
+      <ComponentRef Id="ThirdPartyLicenses" />
+    </Feature>
+  </Product>
+</Wix>
