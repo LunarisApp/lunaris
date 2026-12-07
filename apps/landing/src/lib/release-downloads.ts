@@ -1,5 +1,17 @@
 export const releaseTargets = ["macos", "windows", "linux", "cli"] as const;
 export type ReleaseTarget = (typeof releaseTargets)[number];
+const macArchitectures = ["arm64", "intel"] as const;
+export type MacArchitecture = (typeof macArchitectures)[number];
+
+export function isMacArchitecture(value: string): value is MacArchitecture {
+	return macArchitectures.some((architecture) => architecture === value);
+}
+
+const macTargets = {
+	arm64: "aarch64-apple-darwin",
+	intel: "x86_64-apple-darwin",
+} satisfies Record<MacArchitecture, string>;
+
 type ReleaseComponent = "cli" | "desktop";
 type SigningMode = "adhoc" | "signed";
 
@@ -11,6 +23,7 @@ export interface ReleaseDownload {
 }
 
 export type ReleaseDownloadErrorKind =
+	| "choose_mac_architecture"
 	| "configuration"
 	| "invalid_manifest"
 	| "not_found"
@@ -48,11 +61,12 @@ function expectedAssetName(
 	component: ReleaseComponent,
 	version: string,
 	signingMode: SigningMode,
+	architecture?: MacArchitecture,
 ): string {
 	const adhocSuffix = signingMode === "adhoc" ? "-adhoc" : "";
 	return component === "cli"
 		? `lunaris-cli-${version}-universal-apple-darwin${adhocSuffix}.zip`
-		: `Lunaris-desktop-${version}-universal${adhocSuffix}.dmg`;
+		: `Lunaris-desktop-${version}-${architecture ? macTargets[architecture] : "universal"}${adhocSuffix}.dmg`;
 }
 
 function invalidManifest(message: string): never {
@@ -69,6 +83,7 @@ export async function resolveGithubReleaseDownload(
 			signal: AbortSignal.timeout(10_000),
 		}),
 	target: ReleaseTarget = "macos",
+	architecture?: MacArchitecture,
 ): Promise<ReleaseDownload> {
 	if (version && !isReleaseVersion(version)) {
 		throw new ReleaseDownloadError("not_found", "Release version is invalid");
@@ -123,15 +138,45 @@ export async function resolveGithubReleaseDownload(
 			target === "macos" || target === "cli"
 				? expectedAssetName(component, releasedVersion, "adhoc")
 				: undefined;
-		const assets = release.assets.filter(
+		const macNames =
+			target === "macos"
+				? (architecture ? [architecture] : macArchitectures).flatMap((arch) =>
+						(["signed", "adhoc"] as const).map((mode) =>
+							expectedAssetName(component, releasedVersion, mode, arch),
+						),
+					)
+				: [];
+		const uploaded = release.assets.filter(
 			(asset: unknown): asset is Record<string, unknown> =>
 				isRecord(asset) &&
-				(asset.name === signedName ||
-					(adhocName !== undefined && asset.name === adhocName)) &&
 				asset.state === "uploaded" &&
 				typeof asset.size === "number" &&
 				asset.size > 0,
 		);
+		const matching = (names: (string | undefined)[]) =>
+			uploaded.filter(
+				(asset) =>
+					typeof asset.name === "string" &&
+					names.includes(asset.name) &&
+					(!filename || filename === asset.name),
+			);
+		const native = matching(macNames);
+		const legacy = matching([signedName, adhocName]);
+		if (
+			!architecture &&
+			!filename &&
+			native.length > 0 &&
+			legacy.length === 0
+		) {
+			throw new ReleaseDownloadError(
+				"choose_mac_architecture",
+				"Choose an Apple Silicon or Intel installer",
+			);
+		}
+		const assets =
+			architecture && native.length > 0
+				? native
+				: [...legacy, ...(filename ? native : [])];
 		if (assets.length === 0) {
 			throw new ReleaseDownloadError(
 				"not_found",
@@ -142,18 +187,12 @@ export async function resolveGithubReleaseDownload(
 			invalidManifest("GitHub release has ambiguous artifacts");
 		}
 		const name = assets[0]!.name as string;
-		if (filename && filename !== name) {
-			throw new ReleaseDownloadError(
-				"not_found",
-				"Release artifact was not found",
-			);
-		}
 		return {
 			component,
 			version: releasedVersion,
 			signingMode:
 				target === "macos" || target === "cli"
-					? name === adhocName
+					? name.endsWith("-adhoc.dmg") || name.endsWith("-adhoc.zip")
 						? "adhoc"
 						: "signed"
 					: "unsigned",
@@ -172,8 +211,15 @@ export async function resolveGithubReleaseDownload(
 export function resolveReleaseDownload(
 	target: ReleaseTarget,
 	request?: (path: string) => Promise<Response>,
+	architecture?: MacArchitecture,
 ): Promise<ReleaseDownload> {
-	return resolveGithubReleaseDownload(undefined, undefined, request, target);
+	return resolveGithubReleaseDownload(
+		undefined,
+		undefined,
+		request,
+		target,
+		architecture,
+	);
 }
 
 export function resolveVersionedReleaseDownload(

@@ -2,16 +2,17 @@ import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { stableVersion } from "./product";
-import { desktopAssetNames } from "./desktop-updater";
+import { desktopAssetNames, macDesktopTargets } from "./desktop-updater";
 import { assertUpdaterSigningKey } from "./desktop-updater-signature";
 
 const target = process.argv[2];
+const macTarget = macDesktopTargets.find((entry) => entry === target);
 const format =
   target === "x86_64-pc-windows-msvc"
     ? "exe"
     : target === "x86_64-unknown-linux-gnu"
       ? "deb"
-      : target === "universal-apple-darwin"
+      : target === "universal-apple-darwin" || macTarget
         ? "dmg"
         : undefined;
 if (!format) {
@@ -41,7 +42,8 @@ const group =
 const names = desktopAssetNames(
   version,
   group,
-  process.env.LUNARIS_SIGNING_MODE === "adhoc"
+  process.env.LUNARIS_SIGNING_MODE === "adhoc",
+  macTarget
 );
 mkdirSync("dist", { recursive: true });
 copyFileSync(source, resolve("dist", names.installer));

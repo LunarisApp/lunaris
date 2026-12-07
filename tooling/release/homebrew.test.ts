@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import {
+  appendFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -93,6 +94,38 @@ describe("renderHomebrewDefinition", () => {
 });
 
 describe("updateHomebrewTap", () => {
+  test("publishes architecture-specific cask URLs and checksums", () => {
+    const arm = "Lunaris-desktop-1.2.3-aarch64-apple-darwin.dmg";
+    const intel = "Lunaris-desktop-1.2.3-x86_64-apple-darwin.dmg";
+    const { distDirectory, tapDirectory, sha256 } = fixture(arm);
+    const input = {
+      component: "desktop",
+      signingMode: "signed",
+      version: "1.2.3",
+      distDirectory,
+      tapDirectory,
+    } as const;
+    expect(() => updateHomebrewTap(input)).toThrow(intel);
+
+    const intelChecksum = "b".repeat(64);
+    writeFileSync(join(distDirectory, intel), "Intel installer");
+    appendFileSync(
+      join(distDirectory, "SHA256SUMS"),
+      `${intelChecksum}  ${intel}\n`
+    );
+    const { definition } = updateHomebrewTap(input);
+    expect(definition.content).toContain(
+      'arch arm: "aarch64-apple-darwin", intel: "x86_64-apple-darwin"'
+    );
+    expect(definition.content).toContain(
+      `sha256 arm: "${sha256}",\n         intel: "${intelChecksum}"`
+    );
+    expect(definition.content).toContain(
+      "Lunaris-desktop-#{version}-#{arch}.dmg"
+    );
+    expect(updateHomebrewTap(input).status).toBe("unchanged");
+  });
+
   test("creates and then idempotently accepts an exact formula", () => {
     const assetName = "lunaris-cli-1.2.3-universal-apple-darwin.zip";
     const state = fixture(assetName);

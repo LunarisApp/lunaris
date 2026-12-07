@@ -1,6 +1,10 @@
+import type { Locale } from "@/i18n/config";
+import { localePath } from "@/i18n/locale-path";
 import { useLogger, withEvlog } from "@/lib/evlog";
 import {
+	isMacArchitecture,
 	isReleaseTarget,
+	type MacArchitecture,
 	ReleaseDownloadError,
 	resolveReleaseDownload,
 	type ReleaseDownload,
@@ -18,7 +22,10 @@ interface DownloadLogger {
 
 interface DownloadRouteDependencies {
 	log: DownloadLogger;
-	resolve: (target: ReleaseTarget) => Promise<ReleaseDownload>;
+	resolve: (
+		target: ReleaseTarget,
+		architecture?: MacArchitecture,
+	) => Promise<ReleaseDownload>;
 }
 
 const noStoreHeaders = {
@@ -34,20 +41,27 @@ function textResponse(message: string, status: number) {
 }
 
 export async function handleDownload(
-	_request: Request,
+	request: Request,
 	{ params }: RouteContext,
 	dependencies?: DownloadRouteDependencies,
 ): Promise<Response> {
-	const { target } = await params;
+	const { locale, target } = await params;
 	const log = dependencies?.log ?? useLogger();
-	const resolve = dependencies?.resolve ?? resolveReleaseDownload;
+	const resolve =
+		dependencies?.resolve ??
+		((target, architecture) =>
+			resolveReleaseDownload(target, undefined, architecture));
 	if (!isReleaseTarget(target)) {
 		log.set({ download: { outcome: "not_found", target } });
 		return textResponse("Download not found", 404);
 	}
 
 	try {
-		const release = await resolve(target);
+		const arch = new URL(request.url).searchParams.get("arch");
+		const release =
+			target === "macos" && arch && isMacArchitecture(arch)
+				? await resolve(target, arch)
+				: await resolve(target);
 		log.set({
 			download: {
 				component: release.component,
@@ -65,6 +79,19 @@ export async function handleDownload(
 			},
 		});
 	} catch (error) {
+		if (
+			error instanceof ReleaseDownloadError &&
+			error.kind === "choose_mac_architecture"
+		) {
+			log.set({ download: { outcome: "choose_mac_architecture", target } });
+			return new Response(null, {
+				status: 307,
+				headers: {
+					"Cache-Control": "no-store",
+					Location: localePath(locale as Locale, "/downloads#macos"),
+				},
+			});
+		}
 		const cause =
 			error instanceof Error ? error : new Error("Unknown release error");
 		const component = target === "cli" ? "cli" : "desktop";
