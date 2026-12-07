@@ -45,10 +45,10 @@ export const productPlanSchema = z
   })
   .strict();
 export type ProductPlan = z.infer<typeof productPlanSchema>;
-const cliPlatformArchives = {
-  "cli-windows": "x86_64-pc-windows-msvc.zip",
-  "cli-linux": "x86_64-unknown-linux-gnu.tar.gz",
-  "cli-linux-arm64": "aarch64-unknown-linux-gnu.tar.gz",
+const cliPlatformPackages = {
+  "cli-windows": ["x86_64-pc-windows-msvc", "zip", "msi"],
+  "cli-linux": ["x86_64-unknown-linux-gnu", "tar.gz", "deb"],
+  "cli-linux-arm64": ["aarch64-unknown-linux-gnu", "tar.gz", "deb"],
 } as const;
 export const productGroups = [
   "cli",
@@ -92,21 +92,27 @@ export const assetReceiptSchema = z
           names.includes("install.sh") &&
           names.includes(`lunaris-self-hosted-${version}.tar.gz`);
         break;
-      case "cli":
+      case "cli": {
+        const base = `lunaris-cli-${version}-universal-apple-darwin`;
         valid =
-          names.length === 1 &&
-          [
-            `lunaris-cli-${version}-universal-apple-darwin.zip`,
-            `lunaris-cli-${version}-universal-apple-darwin-adhoc.zip`,
-          ].includes(names[0]!);
+          (names.length === 1 &&
+            (names[0] === `${base}.zip` || names[0] === `${base}-adhoc.zip`)) ||
+          (names.length === 2 &&
+            names.includes(`${base}.zip`) &&
+            names.includes(`${base}.pkg`));
         break;
+      }
       case "cli-windows":
       case "cli-linux":
-      case "cli-linux-arm64":
+      case "cli-linux-arm64": {
+        const [target, archive, installer] = cliPlatformPackages[group];
+        const base = `lunaris-cli-${version}-${target}`;
         valid =
-          names.length === 1 &&
-          names[0] === `lunaris-cli-${version}-${cliPlatformArchives[group]}`;
+          names.includes(`${base}.${archive}`) &&
+          (names.length === 1 ||
+            (names.length === 2 && names.includes(`${base}.${installer}`)));
         break;
+      }
       default:
         // Legacy receipts remain readable for already reserved releases.
         valid =

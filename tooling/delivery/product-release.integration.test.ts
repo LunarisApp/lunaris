@@ -402,16 +402,29 @@ test("finalization publishes complete updater metadata before making the release
     "self-hosted",
   ] as const;
   const cliAssets = {
-    "cli-windows": "lunaris-cli-0.9.1-x86_64-pc-windows-msvc.zip",
-    "cli-linux": "lunaris-cli-0.9.1-x86_64-unknown-linux-gnu.tar.gz",
-    "cli-linux-arm64": "lunaris-cli-0.9.1-aarch64-unknown-linux-gnu.tar.gz",
+    "cli-windows": [
+      "lunaris-cli-0.9.1-x86_64-pc-windows-msvc.zip",
+      "lunaris-cli-0.9.1-x86_64-pc-windows-msvc.msi",
+    ],
+    "cli-linux": [
+      "lunaris-cli-0.9.1-x86_64-unknown-linux-gnu.tar.gz",
+      "lunaris-cli-0.9.1-x86_64-unknown-linux-gnu.deb",
+    ],
+    "cli-linux-arm64": [
+      "lunaris-cli-0.9.1-aarch64-unknown-linux-gnu.tar.gz",
+      "lunaris-cli-0.9.1-aarch64-unknown-linux-gnu.deb",
+    ],
   };
+  const macCliAssets = [
+    "lunaris-cli-0.9.1-universal-apple-darwin.zip",
+    "lunaris-cli-0.9.1-universal-apple-darwin.pkg",
+  ];
   for (const group of groups) {
     rmSync(join(f.root, "dist"), { recursive: true });
     mkdirSync(join(f.root, "dist"));
     const names =
       group === "cli"
-        ? ["lunaris-cli-0.9.1-universal-apple-darwin.zip"]
+        ? macCliAssets
         : group === "self-hosted"
           ? ["install.sh", "lunaris-self-hosted-0.9.1.tar.gz"]
           : [...new Set(Object.values(desktopAssetNames("0.9.1", group)))];
@@ -433,10 +446,12 @@ test("finalization publishes complete updater metadata before making the release
   );
   expect(f.state().releases[0]!.draft).toBe(true);
   f.set(stateBeforeCli);
-  for (const [group, name] of Object.entries(cliAssets)) {
+  for (const [group, names] of Object.entries(cliAssets)) {
     rmSync(join(f.root, "dist"), { recursive: true });
     mkdirSync(join(f.root, "dist"));
-    writeFileSync(join(f.root, "dist", name), `fixture ${name}`);
+    for (const name of names) {
+      writeFileSync(join(f.root, "dist", name), `fixture ${name}`);
+    }
     const result = f.run("upload", "0.9.1", group);
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
@@ -462,7 +477,7 @@ test("finalization publishes complete updater metadata before making the release
   expect(published.files["v0.9.1/SHA256SUMS"]).toContain(
     "desktop-updater.json"
   );
-  for (const asset of Object.values(cliAssets)) {
+  for (const asset of [...macCliAssets, ...Object.values(cliAssets).flat()]) {
     expect(published.files["v0.9.1/SHA256SUMS"]).toContain(asset);
   }
   expect(published.releases[0]!.draft).toBe(false);

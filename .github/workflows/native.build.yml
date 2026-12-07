@@ -181,6 +181,17 @@ jobs:
             --wait
           # Gatekeeper app assessment rejects standalone command-line executables.
           codesign --verify --strict --check-notarization --verbose=2 dist/lunaris
+      - name: Build and verify signed macOS CLI installer
+        if: steps.restore.outputs.cached != 'true' && needs.signing.outputs.mode == 'signed' && vars.APPLE_INSTALLER_SIGNING_IDENTITY != ''
+        env:
+          APPLE_INSTALLER_SIGNING_IDENTITY: ${{ vars.APPLE_INSTALLER_SIGNING_IDENTITY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          # Older release candidates only support the archive.
+          if [ -f tooling/delivery/cli-macos-pkg.sh ]; then
+            bash tooling/delivery/cli-macos-pkg.sh
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.restore.outputs.cached != 'true'
         with:
@@ -188,6 +199,7 @@ jobs:
           name: release-cli
           path: |
             dist/*.zip
+            dist/*.pkg
             dist/SHA256SUMS
           if-no-files-found: error
       - name: Clean up Apple signing credentials
@@ -292,10 +304,30 @@ jobs:
       - name: Package CLI
         if: steps.restore.outputs.cached != 'true'
         run: bash tooling/delivery/cli-artifacts.sh ${{ matrix.target }}
-      - name: Smoke test Windows CLI installer
+      - name: Smoke test Windows CLI install script
         if: steps.restore.outputs.cached != 'true' && runner.os == 'Windows'
         shell: powershell
         run: ./tooling/delivery/cli-install-smoke.ps1 -Version $env:PRODUCT_VERSION
+      - name: Install and uninstall Windows CLI package
+        if: steps.restore.outputs.cached != 'true' && runner.os == 'Windows'
+        shell: powershell
+        run: |
+          if (Test-Path tooling/delivery/cli-msi-smoke.ps1) {
+            ./tooling/delivery/cli-msi-smoke.ps1 -Version $env:PRODUCT_VERSION
+          }
+      - name: Install and remove Debian CLI package
+        if: steps.restore.outputs.cached != 'true' && runner.os == 'Linux'
+        run: |
+          package="dist/lunaris-cli-$PRODUCT_VERSION-${{ matrix.target }}.deb"
+          # Older release candidates only support the archive.
+          if [ -f tooling/delivery/cli.wxs ]; then
+            sudo dpkg -i "$package"
+            /usr/bin/lunaris --version
+            cmp "target/${{ matrix.target }}/release/lunaris" /usr/bin/lunaris
+            test -s /usr/share/doc/lunaris-cli/THIRD-PARTY-LICENSES.txt
+            sudo dpkg -r lunaris-cli
+            test ! -e /usr/bin/lunaris
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.restore.outputs.cached != 'true'
         with:
@@ -303,6 +335,8 @@ jobs:
           name: release-${{ env.PRODUCT_GROUP }}
           path: |
             dist/*.zip
+            dist/*.msi
+            dist/*.deb
             dist/*.tar.gz
             dist/SHA256SUMS
           if-no-files-found: error

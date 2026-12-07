@@ -183,12 +183,22 @@ release. See [Tauri distribution](https://v2.tauri.app/distribute/) for platform
 requirements. To release, run **Release Stable** on `main` with a successful
 **Core - Candidate** run ID; use the existing stable recovery flow for retries.
 
-## CLI archives
+## CLI downloads
 
 `Native - Build stable artifacts` tests and packages the CLI on native runners.
 The stable release includes a universal macOS ZIP, a Windows x64 ZIP, and Linux
 tarballs for x64 and ARM64 (glibc 2.39+). Each platform has an immutable receipt.
 The install scripts read the stable release's `SHA256SUMS` and verify the archive
 before installing. Homebrew uses the macOS ZIP.
-Candidates with `tooling/delivery/cli-artifacts.sh` include the Windows and Linux
-archives. Resuming a release from an older candidate keeps its original assets.
+Current candidates also publish an MSI for Windows x64 and DEB packages for
+Linux x64 and ARM64. Resuming a release from an older candidate keeps its
+original assets.
+
+### macOS CLI installer signing
+
+Set the release environment variable `APPLE_INSTALLER_SIGNING_IDENTITY` to the
+full Developer ID Installer identity name and include its certificate and private
+key in the `APPLE_CERTIFICATE` PKCS#12 alongside the Developer ID Application
+identity. Signed releases use the existing notarization credentials to notarize
+and staple the CLI package. The macOS CLI ZIP remains available when this
+variable is unset.
