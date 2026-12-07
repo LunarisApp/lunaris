@@ -44,6 +44,16 @@ const nextConfig: NextConfig = {
 	},
 	async redirects() {
 		return [
+			{
+				source: "/download",
+				destination: "/downloads",
+				permanent: true,
+			},
+			...locales.map((locale) => ({
+				source: `/${locale}/download`,
+				destination: localePath(locale, "/downloads"),
+				permanent: true,
+			})),
 			// Redirect direct requests to the rewrite destinations to the public URLs.
 			...markdownRewrites.map(({ source, destination }) => ({
 				source: destination,

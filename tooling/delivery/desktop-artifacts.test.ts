@@ -21,7 +21,8 @@ afterEach(() => {
 
 test("release collection retains updater signatures and checksums on every platform", () => {
   for (const [target, group, bundle, format, updateBundle, updateFormat] of [
-    ["universal-apple-darwin", "desktop", "dmg", "dmg", "macos", "app.tar.gz"],
+    ["aarch64-apple-darwin", "desktop", "dmg", "dmg", "macos", "app.tar.gz"],
+    ["x86_64-apple-darwin", "desktop", "dmg", "dmg", "macos", "app.tar.gz"],
     ["x86_64-pc-windows-msvc", "desktop-windows", "nsis", "exe", "nsis", "exe"],
     [
       "x86_64-unknown-linux-gnu",
@@ -77,7 +78,12 @@ test("release collection retains updater signatures and checksums on every platf
     const signature = signatureFor(1);
     writeFileSync(`${source}.sig`, signature);
     expect(run().status).toBe(0);
-    const names = desktopAssetNames("1.2.3", group, true);
+    const names = desktopAssetNames(
+      "1.2.3",
+      group,
+      true,
+      group === "desktop" ? target : undefined
+    );
     expect(readFileSync(join(root, "dist", names.signature), "utf8")).toBe(
       signature
     );

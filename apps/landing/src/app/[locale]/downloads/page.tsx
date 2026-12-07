@@ -7,6 +7,7 @@ import {
 import { Heading } from "@/components/elements/heading";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { DownloadTabs } from "@/components/downloads/download-tabs";
 import { InstallCommandPicker } from "@/components/downloads/install-command-picker";
 import { PlatformIcon } from "@/components/downloads/platform-icon";
 import { Container } from "@/components/elements/container";
@@ -17,6 +18,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import type { Locale } from "@/i18n/config";
 import { localePath } from "@/i18n/locale-path";
 import { localizedAlternates } from "@/i18n/metadata";
+import { macDownloads } from "@/lib/desktop-platform";
 
 const installers = [
 	{ target: "macos", name: "macOS", format: ".dmg", description: "mac" },
@@ -114,8 +116,9 @@ export default async function DownloadsPage({
 					{installers.map(({ target, name, format, description }) => (
 						<section
 							key={target}
+							id={target}
 							aria-labelledby={`${target}-heading`}
-							className={platformRow}
+							className={`scroll-mt-24 ${platformRow}`}
 						>
 							<div className="flex items-start gap-5">
 								<PlatformIcon
@@ -134,28 +137,30 @@ export default async function DownloadsPage({
 									</p>
 								</div>
 							</div>
-							<a
-								href={localePath(locale, `/download/${target}`)}
-								aria-label={`${home.downloadFor} ${name} (${format})`}
-								className={platformAction}
-							>
-								<span>
-									{home.download}{" "}
-									<span className="ml-1 font-normal opacity-70">{format}</span>
-								</span>
-								<svg
-									aria-hidden="true"
-									className="size-4"
-									fill="none"
-									stroke="currentColor"
-									strokeWidth={1.5}
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									viewBox="0 0 24 24"
-								>
-									<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
-								</svg>
-							</a>
+							{target === "macos" ? (
+								<DownloadTabs
+									label={name}
+									defaultValue={macDownloads[0].label}
+									options={macDownloads.map(({ href, label }) => ({
+										label,
+										content: (
+											<InstallerLink
+												href={localePath(locale, href)}
+												label={home.download}
+												accessibleLabel={`${home.downloadFor} ${name} (${label})`}
+												format={format}
+											/>
+										),
+									}))}
+								/>
+							) : (
+								<InstallerLink
+									href={localePath(locale, `/download/${target}`)}
+									label={home.download}
+									accessibleLabel={`${home.downloadFor} ${name}`}
+									format={format}
+								/>
+							)}
 						</section>
 					))}
 					<section
@@ -197,5 +202,41 @@ export default async function DownloadsPage({
 				</div>
 			</div>
 		</Container>
+	);
+}
+
+function InstallerLink({
+	href,
+	label,
+	accessibleLabel,
+	format,
+}: {
+	href: string;
+	label: string;
+	accessibleLabel: string;
+	format: string;
+}) {
+	return (
+		<a
+			href={href}
+			aria-label={`${accessibleLabel} (${format})`}
+			className={platformAction}
+		>
+			<span>
+				{label} <span className="ml-1 font-normal opacity-70">{format}</span>
+			</span>
+			<svg
+				aria-hidden="true"
+				className="size-4"
+				fill="none"
+				stroke="currentColor"
+				strokeWidth={1.5}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+				viewBox="0 0 24 24"
+			>
+				<path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" />
+			</svg>
+		</a>
 	);
 }

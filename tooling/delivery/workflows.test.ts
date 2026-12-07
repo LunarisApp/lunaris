@@ -92,19 +92,41 @@ test("stable release stages every artifact before production and finalizes after
 });
 test("native builders retain signing and durable receipts; product artifact releases exclude npm", () => {
   const { jobs } = workflow("native.build");
+  const desktop = jobs["build-desktop"];
+  expect(desktop["runs-on"]).toContain("matrix.runner");
+  expect(desktop.strategy.matrix.include).toEqual([
+    { target: "aarch64-apple-darwin", arch: "arm64", runner: "macos-15" },
+    { target: "x86_64-apple-darwin", arch: "x86_64", runner: "macos-15-intel" },
+  ]);
+  expect(jobs["build-cli"]["runs-on"]).toBe("macos-15-intel");
+  expect(jobs["persist-desktop"].needs).toBe("build-desktop");
+  expect(jobs["persist-desktop"].steps.at(-1).run).toContain(
+    "product-release.ts upload"
+  );
+  expect(
+    jobs["persist-desktop"].steps.some(
+      (step: { with?: { name?: string } }) =>
+        step.with?.name === "release-desktop"
+    )
+  ).toBe(true);
+  expect(jobs["build-cli"].steps.at(-1).run).toContain(
+    "product-release.ts upload"
+  );
   for (const name of ["build-cli", "build-desktop"]) {
-    expect(jobs[name]["runs-on"]).toBe("macos-15-intel");
     expect(
       jobs[name].steps.find((step: { uses?: string }) =>
         step.uses?.startsWith("dtolnay/rust-toolchain@")
       ).with.targets
-    ).toBe("aarch64-apple-darwin,x86_64-apple-darwin");
+    ).toContain(
+      name === "build-cli"
+        ? "aarch64-apple-darwin,x86_64-apple-darwin"
+        : "matrix.target"
+    );
     expect(
       jobs[name].steps.some((step: { run?: string }) =>
         step.run?.includes("product-version.ts")
       )
     ).toBe(true);
-    expect(jobs[name].steps.at(-1).run).toContain("product-release.ts upload");
     expect(jobs[name].permissions.contents).toBe("write");
     expect(jobs[name].environment).toBe("release");
     expect(
@@ -161,7 +183,7 @@ test("macOS notarizes and staples the final DMG before verification and packagin
   const index = (name: string) =>
     steps.findIndex((step: { name?: string }) => step.name === name);
   const notarize = index("Notarize Desktop disk image");
-  expect(notarize).toBeGreaterThan(index("Build universal Desktop app"));
+  expect(notarize).toBeGreaterThan(index("Build Desktop app"));
   expect(notarize).toBeLessThan(index("Verify Desktop bundle"));
   expect(index("Verify Desktop bundle")).toBeLessThan(
     index("Package verified Desktop artifacts")

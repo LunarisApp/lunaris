@@ -1,3 +1,8 @@
+export const macDownloads = [
+	{ href: "/download/macos?arch=arm64", label: "Apple Silicon" },
+	{ href: "/download/macos?arch=intel", label: "Intel" },
+] as const;
+
 export type DesktopPlatform = "macos" | "windows" | "linux";
 
 export const desktopPlatforms = [
