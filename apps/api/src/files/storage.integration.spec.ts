@@ -74,6 +74,7 @@ integration("organization storage (real PostgreSQL and Garage)", () => {
     await migrate(db, { migrationsFolder: "./drizzle" });
     database = { db, pool };
     storage = new StorageService({
+      forcePathStyle: true,
       endpoint: process.env.AWS_ENDPOINT_URL!,
       publicEndpoint:
         process.env.AWS_PUBLIC_ENDPOINT_URL ?? process.env.AWS_ENDPOINT_URL!,

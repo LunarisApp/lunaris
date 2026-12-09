@@ -3,6 +3,12 @@ http://:8081 {
 	respond /health "ok" 200
 }
 
+# Railway probes the public listener using this host header.
+http://healthcheck.railway.app {
+	respond /health "ok" 200
+	respond 404
+}
+
 (proxy_headers) {
 	# Caddy preserves Host and replaces untrusted X-Forwarded-For by default.
 	header_up -Forwarded
@@ -47,7 +53,7 @@ http://:8081 {
 		query token=*
 	}
 	handle @verification {
-		reverse_proxy api:3000 {
+		reverse_proxy {$API_UPSTREAM:api:3000} {
 			import proxy_headers
 		}
 	}
@@ -61,13 +67,17 @@ http://:8081 {
 		file_server
 	}
 	handle_path /sync/* {
-		reverse_proxy powersync:80 {
+		reverse_proxy {$SYNC_UPSTREAM:powersync:80} {
 			import proxy_headers
 		}
 	}
 	# S3 signatures cover both the unmodified URI and original Host.
-	handle /lunaris/* {
-		reverse_proxy garage:3900 {
+	@storage {
+		path /lunaris/*
+		expression `{env.STORAGE_PROXY} != "disabled"`
+	}
+	handle @storage {
+		reverse_proxy {$STORAGE_UPSTREAM:garage:3900} {
 			import proxy_headers
 		}
 	}
@@ -76,7 +86,7 @@ http://:8081 {
 		request_body {
 			max_size 256MB
 		}
-		reverse_proxy api:3000 {
+		reverse_proxy {$API_UPSTREAM:api:3000} {
 			import proxy_headers
 		}
 	}

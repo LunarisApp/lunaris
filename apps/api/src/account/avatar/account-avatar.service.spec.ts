@@ -6,6 +6,7 @@ import { Test, type TestingModule } from "@nestjs/testing";
 import { AvatarService } from "./account-avatar.service";
 
 const TEST_CONFIG: StorageConfig = {
+  forcePathStyle: true,
   endpoint: "https://s3.example.com",
   publicEndpoint: "https://s3.example.com",
   region: "us-east-1",

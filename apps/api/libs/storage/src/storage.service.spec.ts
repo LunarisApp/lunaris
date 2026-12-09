@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, mock } from "bun:test";
 import { InternalServerErrorException } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { Test, type TestingModule } from "@nestjs/testing";
 import type { FileInfo } from "files-sdk";
 import { StorageConfig } from "./storage.config";
@@ -47,6 +48,7 @@ mock.module("files-sdk", () => ({
 }));
 
 const TEST_CONFIG: StorageConfig = {
+  forcePathStyle: true,
   endpoint: "https://s3.example.com",
   publicEndpoint: "https://s3.example.com",
   region: "us-east-1",
@@ -97,6 +99,38 @@ describe("StorageService", () => {
       },
       forcePathStyle: true,
     });
+  });
+
+  it("uses virtual-hosted addressing for storage and signing", () => {
+    const config = new StorageConfig(
+      new ConfigService({
+        AWS_ENDPOINT_URL: TEST_CONFIG.endpoint,
+        AWS_PUBLIC_ENDPOINT_URL: "https://public-s3.example.com",
+        AWS_DEFAULT_REGION: TEST_CONFIG.region,
+        AWS_S3_BUCKET: TEST_CONFIG.bucket,
+        AWS_ACCESS_KEY_ID: TEST_CONFIG.accessKeyId,
+        AWS_SECRET_ACCESS_KEY: TEST_CONFIG.secretAccessKey,
+        AWS_S3_URL_STYLE: "virtual",
+      })
+    );
+
+    mockS3.mockClear();
+    service = new StorageService(config);
+
+    expect(mockS3).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        endpoint: config.endpoint,
+        forcePathStyle: false,
+      })
+    );
+    expect(mockS3).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        endpoint: config.publicEndpoint,
+        forcePathStyle: false,
+      })
+    );
   });
 
   it("should expose bucket from config", () => {

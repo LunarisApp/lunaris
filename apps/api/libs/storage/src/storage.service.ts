@@ -40,7 +40,7 @@ export class StorageService implements OnModuleInit, OnModuleDestroy {
           accessKeyId: config.accessKeyId,
           secretAccessKey: config.secretAccessKey,
         },
-        forcePathStyle: true,
+        forcePathStyle: config.forcePathStyle,
       }),
     });
     this.signingFiles =
@@ -55,7 +55,7 @@ export class StorageService implements OnModuleInit, OnModuleDestroy {
                 accessKeyId: config.accessKeyId,
                 secretAccessKey: config.secretAccessKey,
               },
-              forcePathStyle: true,
+              forcePathStyle: config.forcePathStyle,
             }),
           });
     this.signingFiles.raw.config.requestChecksumCalculation = async () =>
