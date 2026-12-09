@@ -10,11 +10,6 @@ export class StorageConfig {
       .string()
       .url()
       .parse(config.get("AWS_PUBLIC_ENDPOINT_URL") ?? this.endpoint);
-    this.forcePathStyle =
-      configZ
-        .enum(["path", "virtual"])
-        .default("path")
-        .parse(config.get("AWS_S3_URL_STYLE")) === "path";
     this.region = configZ.string().parse(config.get("AWS_DEFAULT_REGION"));
     this.bucket = configZ.string().parse(config.get("AWS_S3_BUCKET"));
     this.accessKeyId = configZ.string().parse(config.get("AWS_ACCESS_KEY_ID"));
@@ -27,7 +22,6 @@ export class StorageConfig {
 
   publicEndpoint: string;
 
-  forcePathStyle: boolean;
   region: string;
 
   bucket: string;
