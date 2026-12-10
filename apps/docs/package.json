@@ -3,10 +3,10 @@
   "version": "0.0.6",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "typecheck": "next typegen && node ./node_modules/@typescript/native/bin/tsc --noEmit"
+    "dev": "node ./scripts/run-next.mjs dev",
+    "build": "node ./scripts/run-next.mjs build",
+    "start": "node ./scripts/run-next.mjs start",
+    "typecheck": "node ./scripts/run-next.mjs typegen && node ./node_modules/@typescript/native/bin/tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
