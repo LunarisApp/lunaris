@@ -10,7 +10,7 @@
   "dependencies": {
     "evlog": "^2.37.1",
     "nanoid": "^6.0.2",
-    "posthog-js": "^1.456.0"
+    "posthog-js": "^1.457.11"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",

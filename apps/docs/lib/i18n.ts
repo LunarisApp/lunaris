@@ -59,7 +59,6 @@ const translations = {
   es: {
     displayName: "Español",
     "Choose a language(language switcher)": "Elegir idioma",
-    "Choose a language(language switcher)(aria-label)": "Elegir idioma",
     "Close Search(search dialog)(aria-label)": "Cerrar búsqueda",
     "Close Sidebar(sidebar)(aria-label)": "Cerrar barra lateral",
     "Close Sidebar(aria-label)": "Cerrar barra lateral",
@@ -91,7 +90,6 @@ const translations = {
   fr: {
     displayName: "Français",
     "Choose a language(language switcher)": "Choisir une langue",
-    "Choose a language(language switcher)(aria-label)": "Choisir une langue",
     "Close Search(search dialog)(aria-label)": "Fermer la recherche",
     "Close Sidebar(sidebar)(aria-label)": "Fermer la barre latérale",
     "Close Sidebar(aria-label)": "Fermer la barre latérale",
@@ -123,7 +121,6 @@ const translations = {
   de: {
     displayName: "Deutsch",
     "Choose a language(language switcher)": "Sprache auswählen",
-    "Choose a language(language switcher)(aria-label)": "Sprache auswählen",
     "Close Search(search dialog)(aria-label)": "Suche schließen",
     "Close Sidebar(sidebar)(aria-label)": "Seitenleiste schließen",
     "Close Sidebar(aria-label)": "Seitenleiste schließen",
@@ -154,7 +151,6 @@ const translations = {
   "pt-BR": {
     displayName: "Português (BR)",
     "Choose a language(language switcher)": "Escolher idioma",
-    "Choose a language(language switcher)(aria-label)": "Escolher idioma",
     "Close Search(search dialog)(aria-label)": "Fechar busca",
     "Close Sidebar(sidebar)(aria-label)": "Fechar barra lateral",
     "Close Sidebar(aria-label)": "Fechar barra lateral",
