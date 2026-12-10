@@ -16,7 +16,7 @@
     "@better-auth/passkey": "1.7.25",
     "@better-auth/redis-storage": "1.7.25",
     "@dreamshive/better-auth-tauri": "0.1.5",
-    "@polar-sh/better-auth": "2.1.4",
+    "@polar-sh/better-auth": "3.0.0",
     "@polar-sh/sdk": "1.5.0",
     "@repo/agent-contracts": "workspace:*",
     "better-auth": "1.7.25",
