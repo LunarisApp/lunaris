@@ -1,7 +1,7 @@
 import { createMDX } from "fumadocs-mdx/next";
 import { legacyRoutes } from "./lib/legacy-routes.mjs";
 
-const withMDX = createMDX({ macro: false });
+const withMDX = createMDX();
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {

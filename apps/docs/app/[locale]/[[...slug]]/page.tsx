@@ -65,7 +65,7 @@ export default async function Page({ params }: PageProps) {
     notFound();
   }
 
-  const { body: Content, toc } = page.data;
+  const { body: Content, toc } = await page.data.load();
   const isOverview = page.slugs.length === 0;
   const contentLocale = pageLanguage(page);
   const isFallback = contentLocale !== locale;
