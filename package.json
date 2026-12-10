@@ -50,7 +50,7 @@
   },
   "packageManager": "bun@1.4.0",
   "overrides": {
-    "better-auth": "1.7.25",
+    "better-auth": "1.7.30",
     "evlog": "2.35.1",
     "prosemirror-model": "1.25.4",
     "prosemirror-view": "1.41.8",
@@ -58,7 +58,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.5.11",
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.1.0",
     "@hugeicons/core-free-icons": "^4.4.0",
@@ -92,7 +92,7 @@
     "msw"
   ],
   "patchedDependencies": {
-    "@better-auth/oauth-provider@1.7.25": "patches/@better-auth%2Foauth-provider@1.7.25.patch",
+    "@better-auth/oauth-provider@1.7.30": "patches/@better-auth%2Foauth-provider@1.7.30.patch",
     "@blocknote/core@0.57.0": "patches/@blocknote%2Fcore@0.57.0.patch"
   }
 }

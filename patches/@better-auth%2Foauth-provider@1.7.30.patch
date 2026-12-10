@@ -1,7 +1,7 @@
-diff --git a/dist/authorize-BJStuGWz.mjs b/dist/authorize-BJStuGWz.mjs
---- a/dist/authorize-BJStuGWz.mjs
-+++ b/dist/authorize-BJStuGWz.mjs
-@@ -8600,7 +8600,11 @@
+diff --git a/dist/authorize-Bke2Pai_.mjs b/dist/authorize-Bke2Pai_.mjs
+--- a/dist/authorize-Bke2Pai_.mjs
++++ b/dist/authorize-Bke2Pai_.mjs
+@@ -8969,7 +8969,11 @@
  		path = opts.postLogin?.page;
  	} else if (type === "consent") path = opts.consentPage;
  	else if (type === "create") path = opts.signup?.page ?? opts.loginPage;
