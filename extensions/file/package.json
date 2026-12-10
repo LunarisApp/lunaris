@@ -28,7 +28,7 @@
     "@embedpdf/plugin-zoom": "^2.15.1",
     "@embedpdf/pdfium": "^2.15.0",
     "@extend-ai/react-docx": "^0.12.2",
-    "@extend-ai/react-pptx": "0.6.3",
+    "@extend-ai/react-pptx": "0.6.0",
     "@extend-ai/react-xlsx": "0.20.9",
     "@glideapps/glide-data-grid": "6.0.4-alpha24",
     "@hugeicons/core-free-icons": "^4.4.0",
