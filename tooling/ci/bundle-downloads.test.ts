@@ -4,6 +4,11 @@ import { downloadTool } from "../delivery/bundle-downloads";
 test.each([
   ["binary-releases", "nsis-3.13", "nsis-3.13.zip"],
   ["nsis-tauri-utils", "nsis_tauri_utils-v0.5.3", "nsis_tauri_utils.dll"],
+  [
+    "tauri-gstreamer-plugin",
+    "gst-plugin-tauri-v0.0.2",
+    "libgsttauriasset-x86_64.so",
+  ],
 ])("bundler tools resolve assets from %s", async (repository, tag, name) => {
   const calls: [string, RequestInit | undefined][] = [];
   const request = ((url: string, options?: RequestInit) => {
@@ -47,6 +52,8 @@ test("bundler downloads reject unknown routes, missing assets, and API errors", 
     "/other/repository/tag/asset",
     "/tauri-apps/other-repository/tag/asset",
     "/other-owner/nsis-tauri-utils/tag/asset",
+    "/other-owner/tauri-gstreamer-plugin/tag/asset",
+    "/tauri-apps/tauri-gstreamer-plugin-copy/tag/asset",
   ]) {
     const unexpectedRequest = () => {
       throw new Error("Rejected routes must not contact GitHub");

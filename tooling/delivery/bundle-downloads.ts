@@ -6,7 +6,7 @@ export async function downloadTool(
   request: (url: string, options?: RequestInit) => Promise<Response> = fetch
 ): Promise<Response> {
   const match =
-    /^\/tauri-apps\/(binary-releases|nsis-tauri-utils)\/([^/]+)\/([^/]+)$/.exec(
+    /^\/tauri-apps\/(binary-releases|nsis-tauri-utils|tauri-gstreamer-plugin)\/([^/]+)\/([^/]+)$/.exec(
       path
     );
   if (!(match?.[1] && match[2] && match[3])) {

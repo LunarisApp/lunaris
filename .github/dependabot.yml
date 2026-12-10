@@ -39,9 +39,12 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Release tooling manages this repository's own images.
-      - dependency-name: ghcr.io/lunarisapp/lunaris-api
-      - dependency-name: ghcr.io/lunarisapp/lunaris-web
+      # A PostgreSQL major upgrade needs a separate data migration.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
+      # Release tooling manages these images; Docker ignore names omit the registry.
+      - dependency-name: lunarisapp/lunaris-api
+      - dependency-name: lunarisapp/lunaris-web
     groups:
       minor-and-patch:
         update-types: [minor, patch]
