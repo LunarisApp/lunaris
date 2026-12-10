@@ -19,7 +19,7 @@
     "@repo/platform": "workspace:*",
     "@repo/utils": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
-    "evlog": "^2.37.1",
+    "evlog": "^2.39.0",
     "posthog-js": "^1.457.11",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

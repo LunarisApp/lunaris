@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
-    "@thesvg/react": "^4.0.20",
+    "@thesvg/react": "^4.1.1",
     "fumadocs-core": "16.20.0",
     "fumadocs-mdx": "^15.6.4",
     "fumadocs-ui": "16.20.0",
