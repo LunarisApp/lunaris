@@ -1,5 +1,17 @@
 # @lunarisapp/plugin-sdk
 
+## 0.12.10
+
+### Patch Changes
+
+- [#212](https://github.com/LunarisApp/lunaris/pull/212) [`c369dfa`](https://github.com/LunarisApp/lunaris/commit/c369dfa0b8a95bfe12a98b31e46597d27d6e0ffe) Thanks [@dependabot](https://github.com/apps/dependabot)! - Align the Better Auth dependency family and preserve the workspace OAuth compatibility patch.
+
+- [#210](https://github.com/LunarisApp/lunaris/pull/210) [`f9a3150`](https://github.com/LunarisApp/lunaris/commit/f9a315079e6225ab6f3edd48acc92a4e437a738b) Thanks [@MrLightful](https://github.com/MrLightful)! - Refresh compatible dependencies and tooling for the public packages.
+
+- [#206](https://github.com/LunarisApp/lunaris/pull/206) [`c455e21`](https://github.com/LunarisApp/lunaris/commit/c455e21df11737b114e852de63b5300a2b1c046b) Thanks [@dependabot](https://github.com/apps/dependabot)! - Refresh the workspace lockfile for the documentation MDX compiler upgrade. No public API changes.
+
+- [#209](https://github.com/LunarisApp/lunaris/pull/209) [`b4c5de1`](https://github.com/LunarisApp/lunaris/commit/b4c5de1f54543636753a12dd8b1c398f90537c3b) Thanks [@dependabot](https://github.com/apps/dependabot)! - Update the workspace dependency lockfile for Polar’s Better Auth adapter v3 and include its verified upstream license notice.
+
 ## 0.12.9
 
 ### Patch Changes
