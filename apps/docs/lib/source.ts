@@ -1,8 +1,10 @@
 import { llms, loader } from "fumadocs-core/source";
-import { docs } from "../.source/server";
+import { defineDocs } from "fumadocs-mdx/macro";
 import { docsCopy, i18n } from "./i18n";
 import { defaultLocale, isLocale, localePath, locales } from "./locale";
 import { siteUrl } from "./site";
+
+const docs = defineDocs({ dir: "content" });
 
 export const source = loader({
   baseUrl: "/",
