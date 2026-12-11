@@ -83,6 +83,12 @@
       "https://raw.githubusercontent.com/polarsource/polar/469af42c01e276803f1de8a8d624eb83bc981bb1/LICENSE"
     ]
   },
+  "@polar-sh/better-auth@3.0.0": {
+    "file": "upstream/polarsource-polar-LICENSE.txt",
+    "sources": [
+      "https://raw.githubusercontent.com/polarsource/polar/b46523ec6601e4e30d55d585ed4042d110025ba5/LICENSE"
+    ]
+  },
   "@polar-sh/checkout@0.2.0": {
     "file": "upstream/polarsource-polar-LICENSE.txt",
     "sources": [

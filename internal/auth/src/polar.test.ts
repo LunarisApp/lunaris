@@ -66,7 +66,7 @@ const payload = JSON.stringify({
   },
 });
 
-describe("Polar 2 webhook adapter", () => {
+describe("Polar webhook adapter", () => {
   it("verifies the raw body and forwards snake_case payloads unchanged", async () => {
     const { auth, onSubscriptionCreated } = fixture();
     const response = await auth.handler(request(payload));
@@ -84,7 +84,7 @@ describe("Polar 2 webhook adapter", () => {
   });
 });
 
-describe("Polar 2 signup customer linking", () => {
+describe("Polar signup customer linking", () => {
   it("creates a customer only after inserting the user and keeps its external ID", async () => {
     const { auth, storage } = fixture();
     const calls: Record<string, unknown>[] = [];
