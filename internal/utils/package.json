@@ -8,9 +8,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "evlog": "^2.37.1",
+    "evlog": "^2.40.1",
     "nanoid": "^6.0.2",
-    "posthog-js": "^1.457.11"
+    "posthog-js": "^1.458.10"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
