@@ -19,7 +19,7 @@ jobs:
     env:
       CYPRESS_INSTALL_BINARY: 0
     steps:
-      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e
         id: app
         with:
           app-id: ${{ vars.RELEASE_APP_ID }}
@@ -37,7 +37,7 @@ jobs:
         env:
           FAMILY: ${{ matrix.family }}
         run: bun tooling/delivery/version-family.ts --pending "$FAMILY"
-      - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51
+      - uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a
         if: matrix.family == 'npm' && steps.pending.outputs.enabled == 'true'
         with:
           github-token: ${{ steps.app.outputs.token }}
