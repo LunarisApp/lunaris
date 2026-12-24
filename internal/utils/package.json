@@ -8,13 +8,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "evlog": "^2.37.1",
+    "evlog": "^2.41.0",
     "nanoid": "^6.0.2",
-    "posthog-js": "^1.457.11"
+    "posthog-js": "^1.467.3"
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "exports": {
     ".": "./src/index.ts",

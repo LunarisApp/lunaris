@@ -18,14 +18,14 @@
     "@lunarisapp/ui": "workspace:*",
     "@repo/utils": "workspace:*",
     "i18next": "^26.6.0",
-    "@tanstack/react-query": "^5.108.6",
-    "@tanstack/react-query-devtools": "^5.108.6",
-    "evlog": "^2.37.1",
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-query-devtools": "^5.108.9",
+    "evlog": "^2.41.0",
     "next-themes": "^0.4.6",
-    "posthog-js": "^1.457.11",
-    "react-error-boundary": "^6.1.6",
+    "posthog-js": "^1.467.3",
+    "react-error-boundary": "^6.1.7",
     "react-i18next": "^17.1.10",
-    "react-router": "^8.5.3",
+    "react-router": "^8.5.5",
     "zod": "^4.6.7",
     "@repo/agent-work": "workspace:*"
   },
@@ -36,12 +36,12 @@
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
     "@repo/typescript-config": "workspace:*",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.2",
     "happy-dom": "^21.0.4",
     "vitest": "^5.1.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "exports": {
     ".": "./src/index.tsx",
